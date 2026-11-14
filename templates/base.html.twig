@@ -24,34 +24,92 @@
 	</head>
 	<body>
 
+
 		<nav class="navbar navbar-expand-lg navbar-light bg-white">
 			<div class="container">
 
-				<a class="navbar-brand" href="{{ path('app_home') }}">
-					EduGestion
+				<a class="navbar-brand fw-bold" href="{% if is_granted('ROLE_ADMIN') %}{{ path('app_admin_dashboard') }}{% elseif is_granted('ROLE_STUDENT') %}{{ path('app_student_dashboard') }}{% elseif is_granted('ROLE_PROFESSOR') %}{{ path('app_professor_dashboard') }}{% else %}{{ path('app_login') }}{% endif %}">
+					🎓 EduGestion
 				</a>
 
-				<div class="navbar-nav">
+				<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Afficher le menu">
+					<span class="navbar-toggler-icon"></span>
+				</button>
 
+				<div class="collapse navbar-collapse" id="mainNavbar">
 
-					<a class="nav-link {{ app.request.attributes.get('_route') == 'app_home' ? 'active' : '' }}" href="{{ path('app_home') }}">
-						Accueil
-					</a>
+					<ul class="navbar-nav me-auto mb-2 mb-lg-0">
 
-					<a class="nav-link {{ app.request.attributes.get('_route') starts with 'app_note_' ? 'active' : '' }}" href="{{ path('app_note_index') }}">
-						Notes
-					</a>
+						{% if is_granted('ROLE_ADMIN') %}
 
-					<a class="nav-link {{ app.request.attributes.get('_route') starts with 'app_absence_' ? 'active' : '' }}" href="{{ path('app_absence_index') }}">
-						Absences
-					</a>
+							<li class="nav-item">
+								<a class="nav-link" href="{{ path('app_admin_dashboard') }}">
+									Dashboard
+								</a>
+							</li>
 
-					<a class="nav-link {{ app.request.attributes.get('_route') starts with 'app_salle_' ? 'active' : '' }}" href="{{ path('app_salle_index') }}">
-						Salles
-					</a>
+							<li class="nav-item">
+								<a class="nav-link" href="{{ path('app_note_index') }}">
+									Notes
+								</a>
+							</li>
 
+							<li class="nav-item">
+								<a class="nav-link" href="{{ path('app_absence_index') }}">
+									Absences
+								</a>
+							</li>
+
+							<li class="nav-item">
+								<a class="nav-link" href="{{ path('app_salle_index') }}">
+									Salles
+								</a>
+							</li>
+
+						{% elseif is_granted('ROLE_STUDENT') %}
+
+							<li class="nav-item">
+								<a class="nav-link" href="{{ path('app_student_dashboard') }}">
+									Mon espace
+								</a>
+							</li>
+
+						{% elseif is_granted('ROLE_PROFESSOR') %}
+
+							<li class="nav-item">
+								<a class="nav-link" href="{{ path('app_professor_dashboard') }}">
+									Mon espace
+								</a>
+							</li>
+
+						{% endif %}
+
+					</ul>
+
+					<div class="d-flex align-items-center gap-3">
+
+						{% if app.user %}
+
+							<span class="text-muted small">
+								{{ app.user.userIdentifier }}
+							</span>
+
+							<a href="{{ path('app_logout') }}" class="btn btn-outline-danger btn-sm">
+								Déconnexion
+							</a>
+
+						{% else %}
+
+							<a href="{{ path('app_login') }}" class="btn btn-primary btn-sm">
+								Connexion
+							</a>
+
+						{% endif %}
+
+					</div>
 
 				</div>
+
 			</div>
 		</nav>
 
@@ -79,7 +137,7 @@
 				{% for message in messages %}
 
 					<div class="alert alert-{{ label == 'error' ? 'danger' : label }} alert-dismissible fade show
-						                        d-flex align-items-center gap-2 shadow-sm border-0 rounded-3" role="alert">
+												                        d-flex align-items-center gap-2 shadow-sm border-0 rounded-3" role="alert">
 
 						{% if label == 'success' %}
 							<span class="fw-bold">✓</span>

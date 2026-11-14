@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des utilisateurs
+{% endblock %}
+
+{% block body %}
+	<div class="container py-5">
+
+		<div class="d-flex justify-content-between
+				                align-items-center mb-4">
+
+			<div>
+				<h2 class="fw-bold mb-1">
+					Gestion des utilisateurs
+				</h2>
+				<p class="text-muted mb-0">
+					Comptes étudiants, professeurs et administrateurs.
+				</p>
+			</div>
+
+			<a href="{{ path('app_user_new') }}" class="btn btn-primary">
+				+ Ajouter un utilisateur
+			</a>
+
+		</div>
+
+		<div class="table-responsive">
+
+			<table class="table table-hover align-middle">
+
+				<thead>
+					<tr>
+						<th>ID</th>
+						<th>Email</th>
+						<th>Rôle</th>
+					</tr>
+				</thead>
+
+				<tbody>
+
+					{% for user in users %}
+
+						<tr>
+							<td>{{ user.id }}</td>
+
+							<td>{{ user.email }}</td>
+
+							<td>
+								{% if 'ROLE_ADMIN' in user.roles %}
+									<span class="badge bg-primary">
+										Administrateur
+									</span>
+								{% elseif 'ROLE_STUDENT' in user.roles %}
+									<span class="badge bg-success">
+										Étudiant
+									</span>
+								{% elseif 'ROLE_PROFESSOR' in user.roles %}
+									<span class="badge bg-info text-dark">
+										Professeur
+									</span>
+								{% else %}
+									<span class="badge bg-secondary">
+										Utilisateur
+									</span>
+								{% endif %}
+							</td>
+						</tr>
+
+					{% else %}
+
+						<tr>
+							<td colspan="3" class="text-center text-muted">
+								Aucun utilisateur enregistré.
+							</td>
+						</tr>
+
+					{% endfor %}
+
+				</tbody>
+
+			</table>
+
+		</div>
+
+	</div>
+{% endblock %}
