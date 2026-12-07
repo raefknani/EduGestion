@@ -24,6 +24,11 @@ class Professeur
     #[ORM\Column(length: 50)]
     private ?string $matricule = null;
 
+    #[ORM\OneToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(nullable: true, unique: true)]
+    private ?User $user = null;
+    
+
     /**
      * @var Collection<int, Seance>
      */
@@ -75,6 +80,18 @@ class Professeur
 
         return $this;
     }
+
+        public function getUser(): ?User
+    {
+        return $this->user;
+    }
+
+    public function setUser(?User $user): static
+    {
+        $this->user = $user;
+
+        return $this;
+}
 
     /**
      * @return Collection<int, Seance>

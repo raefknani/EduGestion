@@ -55,8 +55,65 @@
 			+ Ajouter une salle
 		</a>
 
+		<div class="card shadow-sm border-0 mb-4">
+			<div class="card-body p-4">
+
+				<h5 class="fw-bold mb-3">
+					Vérifier la disponibilité des salles
+				</h5>
+
+				<form
+					method="get" action="{{ path('app_salle_index') }}">
+
+					{# Préserver les filtres existants :
+										               adapter leurs noms si nécessaire. #}
+
+					{% for nom, valeur in app.request.query.all %}
+						{% if nom not in ['date', 'heureDebut', 'heureFin']
+                      and valeur is iterable == false %}
+							<input type="hidden" name="{{ nom }}" value="{{ valeur }}">
+						{% endif %}
+					{% endfor %}
+
+					<div class="row g-3 align-items-end">
+
+						<div class="col-md-4">
+							<label class="form-label">Date</label>
+
+							<input type="date" name="date" class="form-control" value="{{ dateSelectionnee }}" required>
+						</div>
+
+						<div class="col-md-3">
+							<label class="form-label">
+								Heure de début
+							</label>
+
+							<input type="time" name="heureDebut" class="form-control" value="{{ heureDebutSelectionnee }}" required>
+						</div>
+
+						<div class="col-md-3">
+							<label class="form-label">
+								Heure de fin
+							</label>
+
+							<input type="time" name="heureFin" class="form-control" value="{{ heureFinSelectionnee }}" required>
+						</div>
+
+						<div class="col-md-2">
+							<button type="submit" class="btn btn-primary w-100">
+								Vérifier
+							</button>
+						</div>
+
+					</div>
+				</form>
+
+			</div>
+		</div>
+
 		{# Classrooms table #}
 		<div class="table-responsive">
+
 
 			<table class="table table-hover align-middle">
 
@@ -85,13 +142,23 @@
 							</td>
 
 							<td>
-								{% if salle.disponible %}
+								{% if disponibilites[salle.id] ?? false %}
 									<span class="badge bg-success">
-										Disponible
+										Libre
 									</span>
 								{% else %}
 									<span class="badge bg-danger">
-										Indisponible
+										Occupée
+									</span>
+									{% for conflit in conflitsParSalle[salle.id] ?? [] %}
+										<div class="small text-muted mt-1">
+											{{ conflit.description }}
+										</div>
+									{% endfor %}
+								{% endif %}
+								{% if salle.disponible is same as(false) %}
+									<span class="badge bg-secondary ms-1">
+										Hors service
 									</span>
 								{% endif %}
 							</td>

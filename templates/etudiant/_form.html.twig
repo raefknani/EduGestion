@@ -1,0 +1,51 @@
+{{ form_start(form) }}
+
+{{ form_errors(form) }}
+
+<div class="row g-3">
+
+	<div class="col-md-6">
+		{{ form_row(form.nom) }}
+	</div>
+
+	<div class="col-md-6">
+		{{ form_row(form.prenom) }}
+	</div>
+
+	<div class="col-md-6">
+		{{ form_row(form.matricule) }}
+	</div>
+
+	{% if form.groupe is defined %}
+		<div class="col-md-6">
+			{{ form_row(form.groupe) }}
+		</div>
+	{% endif %}
+
+	{% if form.email is defined %}
+		<div class="col-md-6">
+			{{ form_row(form.email) }}
+		</div>
+
+		<div class="col-md-6">
+			{{ form_row(form.plainPassword) }}
+		</div>
+	{% endif %}
+
+</div>
+
+{{ form_rest(form) }}
+
+<div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+
+	<a href="{{ path('app_etudiant_index') }}" class="btn btn-outline-secondary">
+		Annuler
+	</a>
+
+	<button type="submit" class="btn btn-primary">
+		{{ button_label|default('Enregistrer') }}
+	</button>
+
+</div>
+
+{{ form_end(form) }}

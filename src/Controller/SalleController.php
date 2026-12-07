@@ -5,13 +5,17 @@ namespace App\Controller;
 use App\Entity\Salle;
 use App\Form\SalleType;
 use App\Repository\SalleRepository;
+use App\Service\CreneauSeance;
+use App\Service\SalleDisponibiliteService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[Route('/salle')]
+#[Route('/admin/salles')]
+#[IsGranted('ROLE_ADMIN')]
 final class SalleController extends AbstractController
 {
     
@@ -19,7 +23,8 @@ final class SalleController extends AbstractController
 #[Route('/', name: 'app_salle_index', methods: ['GET'])]
 public function index(
     Request $request,
-    SalleRepository $salleRepository
+    SalleRepository $salleRepository,
+    SalleDisponibiliteService $disponibiliteService
 ): Response {
     $search = trim($request->query->get('search', ''));
     $disponible = $request->query->get('disponible', '');
@@ -47,7 +52,80 @@ public function index(
 
     $salles = $qb->getQuery()->getResult();
 
+    
+// Date et horaires sélectionnés
+$dateTexte = (string) $request->query->get(
+    'date',
+    (new \DateTimeImmutable('today'))->format('Y-m-d')
+);
+
+$debutTexte = (string) $request->query->get(
+    'heureDebut',
+    '08:30'
+);
+
+$finTexte = (string) $request->query->get(
+    'heureFin',
+    '10:00'
+);
+
+// Conversion et validation
+$date = \DateTimeImmutable::createFromFormat(
+    '!Y-m-d',
+    $dateTexte
+);
+
+$heureDebut = \DateTimeImmutable::createFromFormat(
+    '!H:i',
+    $debutTexte
+);
+
+$heureFin = \DateTimeImmutable::createFromFormat(
+    '!H:i',
+    $finTexte
+);
+
+$valides =
+    $date !== false &&
+    $date->format('Y-m-d') === $dateTexte &&
+    $heureDebut !== false &&
+    $heureDebut->format('H:i') === $debutTexte &&
+    $heureFin !== false &&
+    $heureFin->format('H:i') === $finTexte &&
+    $debutTexte < $finTexte;
+
+if (!$valides) {
+    $this->addFlash(
+        'danger',
+        'Veuillez sélectionner une date et des horaires valides.'
+    );
+
+    return $this->redirectToRoute('app_salle_index');
+}
+
+// Disponibilité de toutes les salles en une seule analyse
+// (requêtes groupées au lieu d'un appel par salle).
+$analyse = $disponibiliteService->analyser(
+    CreneauSeance::pourDate($date, $heureDebut, $heureFin)
+);
+
+$disponibilites = [];
+$raisons = [];
+
+foreach ($analyse['salles'] as $resultat) {
+    $id = $resultat->salle->getId();
+    // Même sens qu'avant : libre = aucune séance active sur le créneau.
+    $disponibilites[$id] = !$resultat->estOccupee();
+    $raisons[$id] = $resultat->conflits;
+}
+
+
     return $this->render('salle/index.html.twig', [
+        'disponibilites' => $disponibilites,
+        'conflitsParSalle' => $raisons,
+'dateSelectionnee' => $dateTexte,
+'heureDebutSelectionnee' => $debutTexte,
+'heureFinSelectionnee' => $finTexte,
         'salles' => $salles,
         'search' => $search,
         'disponible' => $disponible,

@@ -5,28 +5,51 @@
 
 {% block body %}
 
-	<div class="container py-5">
+	<div class="container-xxl py-4 py-lg-5">
 
-		<h2 class="fw-bold">
-			Mon espace professeur
-		</h2>
+		{% if professeur %}
 
-		<p class="text-muted">
-			Bienvenue
-			{{ app.user.userIdentifier }}.
-		</p>
+			<div class="edt-profil">
+				<div class="edt-profil-avatar" aria-hidden="true">
+					{{ professeur.prenom|first|upper }}{{ professeur.nom|first|upper }}
+				</div>
 
-		<div class="row g-3 mt-3">
+				<div class="flex-grow-1">
+					<p class="edt-profil-role">Espace professeur</p>
+					<h2 class="edt-profil-nom">{{ professeur.prenom }} {{ professeur.nom }}</h2>
+					<ul class="edt-profil-infos">
+						<li>Matricule <strong>{{ professeur.matricule }}</strong></li>
+						<li>{{ app.user.userIdentifier }}</li>
+					</ul>
+				</div>
+			</div>
+
+			{{ include('emploi_du_temps/_semaine.html.twig', {
+				route: 'app_professor_dashboard',
+				afficher: {professeur: false, groupe: true, salle: true}
+			}) }}
+
+		{% else %}
+
+			<h2 class="fw-bold">Mon espace professeur</h2>
+
+			<div class="alert alert-warning mt-3">
+				Aucun profil professeur n'est associé à votre compte.
+				Veuillez contacter l'administration.
+			</div>
+
+		{% endif %}
+
+		<div class="row g-3 mt-4">
 
 			{% for module in [
-            'Mon emploi du temps',
-            'Mes groupes',
-            'Saisie des notes',
-            'Gestion des absences',
-            'Salles disponibles'
-        ] %}
+				'Mes groupes',
+				'Saisie des notes',
+				'Gestion des absences',
+				'Salles disponibles'
+			] %}
 
-				<div class="col-md-6">
+				<div class="col-md-6 col-xl-3">
 					<div class="card p-4 h-100">
 
 						<h5 class="fw-bold">

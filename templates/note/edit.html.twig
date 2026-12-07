@@ -1,57 +1,42 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Modifier une note
+{% block title %}
+	Modifier une note - EduGestion 2.0
 {% endblock %}
 
 {% block body %}
+	<div class="container py-5" style="max-width: 760px;">
 
-	<div class="container py-5">
+		<div class="mb-4">
+			<h2 class="fw-bold mb-1">Modifier une note</h2>
+			<p class="text-muted mb-0">
+				Mettez à jour les informations de la note.
+			</p>
+		</div>
 
-		<div class="row justify-content-center">
-			<div class="col-lg-7 col-md-9">
+		<div class="card shadow-sm border-0">
+			<div class="card-body p-4">
 
-				<div
-					class="card border-0 shadow-sm overflow-hidden">
+				{{ form_start(form) }}
 
-					{# Header #}
-					<div class="card-body p-4 border-bottom">
+				{{ form_errors(form) }}
 
-						<h3 class="fw-bold mb-2">
-							Modifier une note
-						</h3>
+				{{ form_widget(form) }}
 
-						<p class="text-muted mb-0">
-							Mettez à jour les informations
-							                        de la note sélectionnée.
-						</p>
+				<div class="d-flex flex-wrap gap-2 mt-4">
+					<button type="submit" class="btn btn-primary">
+						Enregistrer les modifications
+					</button>
 
-					</div>
-
-					{# Form #}
-					<div class="card-body p-4">
-
-						{{ include('note/_form.html.twig', {
-                        'button_label': 'Enregistrer les modifications'
-                    }) }}
-
-					</div>
-
-					{# Delete action #}
-					<div class="card-footer bg-white border-top p-4">
-
-						<div class="d-flex justify-content-end">
-
-							{{ include('note/_delete_form.html.twig') }}
-
-						</div>
-
-					</div>
-
+					<a href="{{ path('app_note_index') }}" class="btn btn-outline-secondary">
+						Retour à la liste
+					</a>
 				</div>
+
+				{{ form_end(form) }}
 
 			</div>
 		</div>
 
 	</div>
-
 {% endblock %}

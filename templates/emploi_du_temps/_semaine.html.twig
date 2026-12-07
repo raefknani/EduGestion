@@ -1,0 +1,171 @@
+{#
+	Vue calendrier hebdomadaire (lundi → samedi), partagée par les espaces
+	administrateur, étudiant et professeur.
+
+	Paramètres :
+	  edt         résultat de EmploiDuTempsService::semaine()
+	  route       route de la page (navigation entre semaines)
+	  filtres     paramètres à conserver dans les liens (ex. groupe/professeur/salle)
+	  afficher    {professeur: bool, groupe: bool, salle: bool}
+	  admin       true pour afficher les actions de gestion
+#}
+{% set filtres = filtres|default({}) %}
+{% set admin = admin|default(false) %}
+{% set mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'] %}
+{% set moisCourts = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'] %}
+{% set joursCourts = {Lundi: 'Lun.', Mardi: 'Mar.', Mercredi: 'Mer.', Jeudi: 'Jeu.', Vendredi: 'Ven.', Samedi: 'Sam.'} %}
+{% set debut = edt.debut %}
+{% set fin = edt.fin %}
+
+<section class="edt" aria-label="Emploi du temps hebdomadaire">
+
+	<header class="edt-toolbar">
+
+		<div class="edt-toolbar-titre">
+			<h3 class="edt-periode">
+				Semaine du
+				{{ debut|date('j') }}{% if debut|date('n') != fin|date('n') %} {{ mois[debut|date('n') - 1] }}{% endif %}{% if debut|date('Y') != fin|date('Y') %} {{ debut|date('Y') }}{% endif %}
+				au
+				{{ fin|date('j') }}
+				{{ mois[fin|date('n') - 1] }}
+				{{ fin|date('Y') }}
+			</h3>
+
+			<p class="edt-stats">
+				<span><strong>{{ edt.total - edt.annulees }}</strong> séance{{ edt.total - edt.annulees > 1 ? 's' }} programmée{{ edt.total - edt.annulees > 1 ? 's' }}</span>
+				{% if edt.annulees > 0 %}
+					<span class="edt-stats-annulees"><strong>{{ edt.annulees }}</strong> annulée{{ edt.annulees > 1 ? 's' }}</span>
+				{% endif %}
+			</p>
+		</div>
+
+		<div class="edt-toolbar-actions">
+
+			<nav class="btn-group edt-nav" aria-label="Changer de semaine">
+				<a href="{{ path(route, filtres|merge({week: edt.precedente})) }}" class="btn btn-outline-primary" title="Semaine précédente">
+					<span aria-hidden="true">‹</span>
+					<span class="d-none d-sm-inline">Précédente</span>
+				</a>
+				<a href="{{ path(route, filtres) }}" class="btn btn-outline-primary {{ edt.estSemaineCourante ? 'active' }}" {% if edt.estSemaineCourante %}aria-current="date"{% endif %}>
+					Cette semaine
+				</a>
+				<a href="{{ path(route, filtres|merge({week: edt.suivante})) }}" class="btn btn-outline-primary" title="Semaine suivante">
+					<span class="d-none d-sm-inline">Suivante</span>
+					<span aria-hidden="true">›</span>
+				</a>
+			</nav>
+
+			<form method="get" action="{{ path(route) }}" class="edt-aller">
+				{% for nom, valeur in filtres %}
+					<input type="hidden" name="{{ nom }}" value="{{ valeur }}">
+				{% endfor %}
+				<label for="edt-week-{{ route }}" class="visually-hidden">Aller à la semaine du</label>
+				<input type="date" id="edt-week-{{ route }}" name="week" value="{{ debut|date('Y-m-d') }}" class="form-control form-control-sm" required>
+				<button type="submit" class="btn btn-sm btn-primary">Aller</button>
+			</form>
+
+		</div>
+	</header>
+
+	<ul class="edt-legende" aria-label="Légende">
+		<li><span class="edt-pastille edt-pastille--programmee"></span>Programmée</li>
+		<li><span class="edt-pastille edt-pastille--annulee"></span>Annulée</li>
+		<li><span class="edt-pastille edt-pastille--aujourdhui"></span>Aujourd'hui</li>
+	</ul>
+
+	<div class="edt-grille" style="--edt-heures: {{ edt.heures|length }};">
+
+		<div class="edt-coin" aria-hidden="true"></div>
+
+		{% for jour in edt.jours %}
+			<div class="edt-entete {{ jour.estAujourdhui ? 'est-aujourdhui' }}">
+				<span class="edt-entete-jour">{{ joursCourts[jour.nom] }}</span>
+				<span class="edt-entete-date">{{ jour.date|date('j') }}</span>
+				<span class="edt-entete-mois">{{ moisCourts[jour.date|date('n') - 1] }}</span>
+			</div>
+		{% endfor %}
+
+		<div class="edt-axe" aria-hidden="true">
+			{% for heure in edt.heures %}
+				<div class="edt-heure"><span>{{ '%02d'|format(heure) }}:00</span></div>
+			{% endfor %}
+		</div>
+
+		{% for jour in edt.jours %}
+			<div class="edt-jour {{ jour.estAujourdhui ? 'est-aujourdhui' }}" role="list" aria-label="{{ jour.nom }} {{ jour.date|date('d/m/Y') }}">
+
+				<h4 class="edt-jour-titre">
+					{{ jour.nom }}
+					<span>{{ jour.date|date('j') }} {{ mois[jour.date|date('n') - 1] }}</span>
+					{% if jour.estAujourdhui %}
+						<span class="badge bg-primary">Aujourd'hui</span>
+					{% endif %}
+				</h4>
+
+				{% for occ in jour.occurrences %}
+					{% set s = occ.seance %}
+					{% set horaire = s.heureDebut|date('H:i') ~ ' – ' ~ s.heureFin|date('H:i') %}
+					{% set motif = occ.annulation ? occ.annulation.motif : null %}
+					{% set resume = (occ.estAnnulee ? 'ANNULÉE – ' : '') ~ s.matiere.nom ~ ', ' ~ horaire
+						~ ', ' ~ s.professeur.prenom ~ ' ' ~ s.professeur.nom
+						~ ', groupe ' ~ s.groupe.nom ~ ', salle ' ~ s.salle.numero
+						~ (motif ? ' – Motif : ' ~ motif : '') %}
+
+					<article role="listitem"
+						class="edt-seance edt-couleur-{{ occ.couleur }} {{ occ.estAnnulee ? 'edt-seance--annulee' }} {{ occ.fin - occ.debut < 75 ? 'edt-seance--compacte' }}"
+						style="--haut: {{ occ.haut }}%; --hauteur: {{ occ.hauteur }}%; --col: {{ occ.colonne }}; --cols: {{ occ.colonnes }};"
+						title="{{ resume }}"
+						aria-label="{{ resume }}">
+
+						<div class="edt-seance-entete">
+							<time class="edt-seance-heure">{{ horaire }}</time>
+							{% if occ.estAnnulee %}
+								<span class="edt-badge-annulee">Annulée</span>
+							{% endif %}
+						</div>
+
+						<div class="edt-seance-titre">
+							{% if admin %}
+								<a href="{{ path('app_seance_edit', {id: s.id}) }}" class="edt-seance-lien" title="Modifier la séance">{{ s.matiere.nom }}</a>
+							{% else %}
+								{{ s.matiere.nom }}
+							{% endif %}
+						</div>
+
+						<ul class="edt-seance-details">
+							{% if afficher.professeur %}
+								<li><span class="edt-etiquette">Prof.</span>{{ s.professeur.prenom }} {{ s.professeur.nom }}</li>
+							{% endif %}
+							{% if afficher.groupe %}
+								<li><span class="edt-etiquette">Groupe</span>{{ s.groupe.nom }}</li>
+							{% endif %}
+							{% if afficher.salle %}
+								<li><span class="edt-etiquette">Salle</span>{{ s.salle.numero }}</li>
+							{% endif %}
+						</ul>
+
+						{% if occ.estAnnulee %}
+							<p class="edt-seance-motif">
+								{{ motif ? 'Motif : ' ~ motif : 'Aucun motif précisé.' }}
+							</p>
+						{% elseif admin %}
+							<a href="{{ path('app_seance_annuler', {id: s.id, date: occ.date|date('Y-m-d')}) }}" class="edt-seance-action">
+								Annuler ce jour
+							</a>
+						{% endif %}
+					</article>
+				{% else %}
+					<p class="edt-vide">Aucun cours</p>
+				{% endfor %}
+			</div>
+		{% endfor %}
+
+	</div>
+
+	{% if edt.total == 0 %}
+		<p class="edt-semaine-vide">
+			Aucune séance programmée cette semaine.
+		</p>
+	{% endif %}
+
+</section>

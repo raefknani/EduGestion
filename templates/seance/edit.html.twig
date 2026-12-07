@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier une séance
+{% endblock %}
+
+{% block body %}
+	<div class="container py-5">
+
+		<div class="mb-4">
+			<h2 class="fw-bold">Modifier une séance</h2>
+			<p class="text-muted">
+				Modifiez les informations de la séance sélectionnée.
+				Les occurrences annulées de cette séance ne bloquent aucune ressource.
+			</p>
+		</div>
+
+		<div class="card shadow-sm border-0">
+			<div class="card-body p-4">
+				{{ include('seance/_form.html.twig', {
+					button_label: 'Enregistrer les modifications',
+					annuler_label: 'Retour'
+				}) }}
+			</div>
+		</div>
+
+	</div>
+{% endblock %}

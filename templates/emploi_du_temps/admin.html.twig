@@ -1,0 +1,82 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Emplois du temps - EduGestion
+{% endblock %}
+
+{% block body %}
+
+	<div class="container-xxl py-4 py-lg-5">
+
+		<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+			<div>
+				<h2 class="fw-bold mb-1">Emplois du temps</h2>
+				<p class="text-muted mb-0">
+					{% if groupe or professeur or salle %}
+						Affichage filtré :
+						{% if groupe %}<span class="badge text-bg-light border">Groupe {{ groupe.nom }}</span>{% endif %}
+						{% if professeur %}<span class="badge text-bg-light border">{{ professeur.prenom }} {{ professeur.nom }}</span>{% endif %}
+						{% if salle %}<span class="badge text-bg-light border">Salle {{ salle.numero }}</span>{% endif %}
+					{% else %}
+						Toutes les séances de l'établissement. Filtrez par groupe, professeur ou salle.
+					{% endif %}
+				</p>
+			</div>
+
+			<a href="{{ path('app_seance_new') }}" class="btn btn-primary">+ Programmer une séance</a>
+		</div>
+
+		<form method="get" action="{{ path('app_admin_emploi_du_temps') }}" class="edt-filtres">
+			<input type="hidden" name="week" value="{{ lundi|date('Y-m-d') }}">
+
+			<div>
+				<label for="filtre-groupe" class="form-label">Groupe</label>
+				<select id="filtre-groupe" name="groupe" class="form-select">
+					<option value="">Tous les groupes</option>
+					{% for g in groupes %}
+						<option value="{{ g.id }}" {{ groupe and groupe.id == g.id ? 'selected' }}>{{ g.nom }}</option>
+					{% endfor %}
+				</select>
+			</div>
+
+			<div>
+				<label for="filtre-professeur" class="form-label">Professeur</label>
+				<select id="filtre-professeur" name="professeur" class="form-select">
+					<option value="">Tous les professeurs</option>
+					{% for p in professeurs %}
+						<option value="{{ p.id }}" {{ professeur and professeur.id == p.id ? 'selected' }}>{{ p.nom }} {{ p.prenom }}</option>
+					{% endfor %}
+				</select>
+			</div>
+
+			<div>
+				<label for="filtre-salle" class="form-label">Salle</label>
+				<select id="filtre-salle" name="salle" class="form-select">
+					<option value="">Toutes les salles</option>
+					{% for s in salles %}
+						<option value="{{ s.id }}" {{ salle and salle.id == s.id ? 'selected' }}>{{ s.numero }} ({{ s.capacite }} places)</option>
+					{% endfor %}
+				</select>
+			</div>
+
+			<div class="edt-filtres-actions">
+				<button type="submit" class="btn btn-primary">Filtrer</button>
+				{% if filtres is not empty %}
+					<a href="{{ path('app_admin_emploi_du_temps', {week: lundi|date('Y-m-d')}) }}" class="btn btn-outline-secondary">Réinitialiser</a>
+				{% endif %}
+			</div>
+		</form>
+
+		{{ include('emploi_du_temps/_semaine.html.twig', {
+			route: 'app_admin_emploi_du_temps',
+			filtres: filtres,
+			admin: true,
+			afficher: {
+				professeur: professeur is null,
+				groupe: groupe is null,
+				salle: salle is null
+			}
+		}) }}
+
+	</div>
+
+{% endblock %}

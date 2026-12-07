@@ -1,47 +1,54 @@
-
 {% extends 'base.html.twig' %}
 
-{% block title %}Espace étudiant - EduGestion{% endblock %}
+{% block title %}
+	Mon emploi du temps - EduGestion
+{% endblock %}
 
 {% block body %}
 
-<div class="container py-5">
+	<div class="container-xxl py-4 py-lg-5">
 
-    <h2 class="fw-bold">
-        Mon espace étudiant
-    </h2>
+		{% if etudiant %}
 
-    <p class="text-muted">
-        Bienvenue {{ app.user.userIdentifier }}.
-    </p>
+			<div class="edt-profil">
+				<div class="edt-profil-avatar" aria-hidden="true">
+					{{ etudiant.prenom|first|upper }}{{ etudiant.nom|first|upper }}
+				</div>
 
-    <div class="row g-3 mt-3">
+				<div class="flex-grow-1">
+					<p class="edt-profil-role">Espace étudiant</p>
+					<h2 class="edt-profil-nom">{{ etudiant.prenom }} {{ etudiant.nom }}</h2>
+					<ul class="edt-profil-infos">
+						<li>Matricule <strong>{{ etudiant.matricule }}</strong></li>
+						<li>Groupe <strong>{{ etudiant.groupe ? etudiant.groupe.nom : 'Non affecté' }}</strong></li>
+						{% if etudiant.groupe %}
+							<li>{{ etudiant.groupe.niveau }} · {{ etudiant.groupe.filiere }}</li>
+						{% endif %}
+					</ul>
+				</div>
+			</div>
 
-        {% for module in [
-            'Mon emploi du temps',
-            'Mes notes',
-            'Mes absences',
-            'Salles disponibles'
-        ] %}
+			{% if edt %}
+				{{ include('emploi_du_temps/_semaine.html.twig', {
+					route: 'app_student_dashboard',
+					afficher: {professeur: true, groupe: false, salle: true}
+				}) }}
+			{% else %}
+				<div class="alert alert-info">
+					Vous n'êtes affecté(e) à aucun groupe pour le moment :
+					votre emploi du temps apparaîtra dès votre affectation.
+				</div>
+			{% endif %}
 
-            <div class="col-md-6">
-                <div class="card p-4 h-100">
+		{% else %}
 
-                    <h5 class="fw-bold">
-                        {{ module }}
-                    </h5>
+			<div class="alert alert-warning">
+				Aucun profil étudiant n'est associé à votre compte.
+				Veuillez contacter l'administration.
+			</div>
 
-                    <p class="text-muted mb-0">
-                        Fonctionnalité à venir.
-                    </p>
+		{% endif %}
 
-                </div>
-            </div>
-
-        {% endfor %}
-
-    </div>
-
-</div>
+	</div>
 
 {% endblock %}

@@ -22,6 +22,16 @@ class Etudiant
     #[ORM\Column(length: 50)]
     private ?string $matricule = null;
 
+    // Association avec le compte utilisateur
+    #[ORM\OneToOne]
+    #[ORM\JoinColumn(nullable: true, unique: true)]
+    private ?User $user = null;
+
+    // Association avec le groupe
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true)]
+    private ?Groupe $groupe = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -35,7 +45,6 @@ class Etudiant
     public function setNom(string $nom): static
     {
         $this->nom = $nom;
-
         return $this;
     }
 
@@ -47,7 +56,6 @@ class Etudiant
     public function setPrenom(string $prenom): static
     {
         $this->prenom = $prenom;
-
         return $this;
     }
 
@@ -59,7 +67,28 @@ class Etudiant
     public function setMatricule(string $matricule): static
     {
         $this->matricule = $matricule;
+        return $this;
+    }
 
+    public function getUser(): ?User
+    {
+        return $this->user;
+    }
+
+    public function setUser(?User $user): static
+    {
+        $this->user = $user;
+        return $this;
+    }
+
+    public function getGroupe(): ?Groupe
+    {
+        return $this->groupe;
+    }
+
+    public function setGroupe(?Groupe $groupe): static
+    {
+        $this->groupe = $groupe;
         return $this;
     }
 }

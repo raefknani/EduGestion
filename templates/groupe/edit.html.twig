@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier un groupe - EduGestion
+{% endblock %}
+
+{% block body %}
+
+	<div class="container py-5">
+
+		<div class="row justify-content-center">
+
+			<div class="col-lg-8">
+
+				<div class="mb-4">
+					<a href="{{ path('app_groupe_index') }}" class="text-decoration-none">
+						← Retour aux groupes
+					</a>
+				</div>
+
+				<div class="card border-0 shadow-sm">
+
+					<div class="card-body p-4 border-bottom">
+
+						<h3 class="fw-bold mb-2">
+							Modifier le groupe
+						</h3>
+
+						<p class="text-muted mb-0">
+							Mettez à jour les informations du groupe
+							{{ groupe.nom }}.
+						</p>
+
+					</div>
+
+					<div class="card-body p-4">
+
+						{{ include('groupe/_form.html.twig', {
+                        'button_label': 'Enregistrer les modifications'
+                    }) }}
+
+					</div>
+
+				</div>
+
+			</div>
+
+		</div>
+
+	</div>
+
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+	Modifier un utilisateur - EduGestion
+{% endblock %}
+
+{% block body %}
+	<div class="container py-5" style="max-width: 800px;">
+
+		<div class="card border-0 shadow-sm">
+
+			<div class="card-body p-4">
+
+				<h3 class="fw-bold mb-2">
+					Modifier un utilisateur
+				</h3>
+
+				<p class="text-muted mb-4">
+					Modifier les informations du compte utilisateur.
+				</p>
+
+				{{ form_start(form) }}
+
+				{{ form_errors(form) }}
+
+				<div class="mb-3">
+					{{ form_row(form.email) }}
+				</div>
+
+				<div class="mb-4">
+					{{ form_row(form.role) }}
+				</div>
+
+				<div class="d-flex justify-content-end gap-2">
+
+					<a href="{{ path('app_user_index') }}" class="btn btn-outline-secondary">
+						Annuler
+					</a>
+
+					<button type="submit" class="btn btn-primary">
+						Enregistrer les modifications
+					</button>
+
+				</div>
+
+				{{ form_end(form) }}
+
+			</div>
+		</div>
+
+		{% if app.user.id != user.id %}
+			<div class="card border-danger mt-4">
+				<div class="card-body p-4">
+
+					<h5 class="fw-bold text-danger">
+						Supprimer le compte
+					</h5>
+
+					<p class="text-muted small">
+						Cette action est irréversible.
+						                    Les comptes associés à un profil étudiant
+						                    ou professeur ne peuvent pas être supprimés.
+					</p>
+
+					<form method="post" action="{{ path('app_user_delete', {'id': user.id}) }}" onsubmit="return confirm('Confirmer la suppression définitive de cet utilisateur ?');">
+
+						<input type="hidden" name="_token" value="{{ csrf_token('delete_user' ~ user.id) }}">
+
+						<button type="submit" class="btn btn-outline-danger">
+							Supprimer cet utilisateur
+						</button>
+
+					</form>
+
+				</div>
+			</div>
+		{% endif %}
+
+	</div>
+{% endblock %}

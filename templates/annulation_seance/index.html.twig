@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}AnnulationSeance index{% endblock %}
+
+{% block body %}
+    <h1>AnnulationSeance index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Séance</th>
+                <th>DateAnnulation</th>
+                <th>Motif</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for annulation_seance in annulation_seances %}
+            <tr>
+                <td>{{ annulation_seance.id }}</td>
+                <td>
+                    {% set s = annulation_seance.seance %}
+                    {{ s.matiere.nom }} – {{ s.groupe.nom }} ({{ s.jourSemaine }} {{ s.heureDebut|date('H:i') }}-{{ s.heureFin|date('H:i') }}, salle {{ s.salle.numero }})
+                </td>
+                <td>{{ annulation_seance.dateAnnulation ? annulation_seance.dateAnnulation|date('Y-m-d') : '' }}</td>
+                <td>{{ annulation_seance.motif }}</td>
+                <td>
+                    <a href="{{ path('app_annulation_seance_show', {'id': annulation_seance.id}) }}">show</a>
+                    <a href="{{ path('app_annulation_seance_edit', {'id': annulation_seance.id}) }}">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_annulation_seance_new') }}">Create new</a>
+{% endblock %}

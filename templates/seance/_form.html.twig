@@ -1,0 +1,75 @@
+{# Formulaire de séance partagé par new/edit, avec le panneau de disponibilité. #}
+<div data-controller="salle-disponibilite"
+	data-salle-disponibilite-url-value="{{ path('app_seance_disponibilites') }}"
+	data-salle-disponibilite-seance-value="{{ seance.id ?? '' }}">
+
+	{{ form_start(form) }}
+
+	{{ form_errors(form) }}
+
+	<div class="row g-3">
+
+		<div class="col-md-6">
+			{{ form_row(form.matiere) }}
+		</div>
+
+		<div class="col-md-6">
+			{{ form_row(form.professeur) }}
+		</div>
+
+		<div class="col-md-6">
+			{{ form_row(form.groupe) }}
+		</div>
+
+		<div class="col-md-6">
+			{{ form_row(form.jourSemaine) }}
+		</div>
+
+		<div class="col-md-6">
+			{{ form_row(form.heureDebut) }}
+		</div>
+
+		<div class="col-md-6">
+			{{ form_row(form.heureFin) }}
+		</div>
+
+		<div class="col-md-6">
+			{{ form_row(form.dateDebut) }}
+		</div>
+
+		<div class="col-md-6">
+			{{ form_row(form.dateFin) }}
+		</div>
+
+		<div class="col-12">
+			{{ form_row(form.salle) }}
+		</div>
+
+	</div>
+
+	<div class="card bg-light border-0 mt-3">
+		<div class="card-body">
+			<h6 class="fw-bold mb-3">
+				Disponibilité des salles sur ce créneau
+			</h6>
+
+			<div data-salle-disponibilite-target="panneau" aria-live="polite">
+				{% include 'seance/_disponibilites.html.twig' %}
+			</div>
+		</div>
+	</div>
+
+	<div class="d-flex justify-content-end gap-2 mt-4">
+
+		<a href="{{ path('app_seance_index') }}" class="btn btn-outline-secondary">
+			{{ annuler_label|default('Annuler') }}
+		</a>
+
+		<button type="submit" class="btn btn-primary">
+			{{ button_label|default('Enregistrer la séance') }}
+		</button>
+
+	</div>
+
+	{{ form_end(form) }}
+</div>

@@ -1,0 +1,114 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des professeurs - EduGestion
+{% endblock %}
+
+{% block body %}
+
+	<div class="container py-5">
+
+		<div class="d-flex justify-content-between
+				                align-items-center flex-wrap gap-3 mb-4">
+
+			<div>
+				<h2 class="fw-bold mb-1">
+					Gestion des professeurs
+				</h2>
+
+				<p class="text-muted mb-0">
+					Consultez et gérez les profils des enseignants.
+				</p>
+			</div>
+
+			<a href="{{ path('app_professeur_new') }}" class="btn btn-primary">
+				+ Ajouter un professeur
+			</a>
+
+		</div>
+
+		<div class="table-responsive">
+
+			<table class="table table-hover align-middle">
+
+				<thead>
+					<tr>
+						<th>ID</th>
+						<th>Nom</th>
+						<th>Prénom</th>
+						<th>Matricule</th>
+						<th>Compte utilisateur</th>
+						<th class="text-end">Actions</th>
+					</tr>
+				</thead>
+
+				<tbody>
+
+					{% for professeur in professeurs %}
+
+						<tr>
+							<td>{{ professeur.id }}</td>
+
+							<td>
+								<span class="fw-semibold">
+									{{ professeur.nom }}
+								</span>
+							</td>
+
+							<td>{{ professeur.prenom }}</td>
+
+							<td>
+								<span class="badge bg-light text-dark border">
+									{{ professeur.matricule }}
+								</span>
+							</td>
+
+							<td>
+								{% if professeur.user %}
+									{{ professeur.user.email }}
+								{% else %}
+									<span class="text-muted">
+										Aucun compte
+									</span>
+								{% endif %}
+							</td>
+
+							<td class="text-end">
+
+								<a href="{{ path('app_professeur_show', { 'id': professeur.id }) }}" class="btn btn-sm btn-outline-primary">
+									Voir
+								</a>
+
+								<a href="{{ path('app_professeur_edit', { 'id': professeur.id }) }}" class="btn btn-sm btn-outline-secondary">
+									Modifier
+								</a>
+
+							</td>
+						</tr>
+
+					{% else %}
+
+						<tr>
+							<td colspan="6" class="text-center py-5">
+
+								<p class="text-muted mb-3">
+									Aucun professeur enregistré pour le moment.
+								</p>
+
+								<a href="{{ path('app_professeur_new') }}" class="btn btn-primary">
+									Ajouter le premier professeur
+								</a>
+
+							</td>
+						</tr>
+
+					{% endfor %}
+
+				</tbody>
+
+			</table>
+
+		</div>
+
+	</div>
+
+{% endblock %}

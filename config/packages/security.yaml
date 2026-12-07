@@ -25,6 +25,8 @@ security:
                 username_parameter: _username
                 password_parameter: _password
                 enable_csrf: true
+                csrf_parameter: _csrf_token
+                csrf_token_id: authenticate
                 success_handler: App\Security\LoginSuccessHandler
             logout:
                 path: app_logout

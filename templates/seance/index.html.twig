@@ -1,0 +1,165 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+	Gestion des séances - EduGestion
+{% endblock %}
+
+{% block body %}
+
+	<div class="container py-5">
+
+		<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+			<div>
+				<h2 class="fw-bold mb-1">
+					Gestion des séances
+				</h2>
+
+				<p class="text-muted mb-0">
+					Consultez, planifiez et annulez des occurrences
+																														                sans supprimer les séances récurrentes.
+				</p>
+			</div>
+
+			<a href="{{ path('app_seance_new') }}" class="btn btn-primary">
+				+ Ajouter une séance
+			</a>
+
+		</div>
+
+		<div class="table-responsive">
+
+			<table class="table table-hover align-middle">
+
+				<thead>
+					<tr>
+						<th>Jour</th>
+						<th>Horaires</th>
+						<th>Matière</th>
+						<th>Professeur</th>
+						<th>Groupe</th>
+						<th>Salle</th>
+						<th>Période</th>
+						<th>Actions</th>
+						<th>Dates annulées</th>
+					</tr>
+				</thead>
+
+				<tbody>
+
+					{% for seance in seances %}
+
+						<tr>
+							<td>
+								{{ seance.jourSemaine }}
+							</td>
+
+							<td>
+								{{ seance.heureDebut|date('H:i') }}
+								-
+								{{ seance.heureFin|date('H:i') }}
+							</td>
+
+							<td>
+								{{ seance.matiere.nom }}
+							</td>
+
+							<td>
+								{{ seance.professeur.nom }}
+								{{ seance.professeur.prenom }}
+							</td>
+
+							<td>
+								{{ seance.groupe.nom }}
+							</td>
+
+							<td>
+								<span class="badge bg-primary">
+									{{ seance.salle.numero }}
+								</span>
+							</td>
+
+							<td>
+								{{ seance.dateDebut|date('d/m/Y') }}
+								-
+								{{ seance.dateFin|date('d/m/Y') }}
+							</td>
+
+							<td>
+								<div class="d-flex flex-wrap gap-2">
+
+
+									<a href="{{ path('app_seance_annuler', { id: seance.id }) }}" class="btn btn-outline-warning btn-sm">
+										Annuler une occurrence
+									</a>
+									<a href="{{ path('app_seance_edit', {id: seance.id}) }}" class="btn btn-sm btn-outline-primary">
+										Modifier
+									</a>
+
+								</div>
+							</td>
+
+
+							<td>
+								{% set annulations = annulationsParSeance[seance.id] ?? [] %}
+
+								{% if annulations|length > 0 %}
+
+									<div class="d-flex flex-column gap-2">
+
+										{% for annulation in annulations %}
+
+											<div class="d-flex align-items-center gap-2 flex-wrap">
+
+												<span class="badge bg-danger">
+													Annulée le
+													{{ annulation.dateAnnulation|date('d/m/Y') }}
+												</span>
+
+												<form method="post" action="{{ path('app_seance_reactiver', { id: annulation.id }) }}" onsubmit="return confirm('Réactiver cette occurrence ?');">
+
+													<input type="hidden" name="_token" value="{{ csrf_token( 'reactiver_annulation_' ~ annulation.id ) }}">
+
+													<button type="submit" class="btn btn-outline-success btn-sm">
+														Réactiver
+													</button>
+
+												</form>
+
+											</div>
+
+										{% endfor %}
+
+									</div>
+
+								{% else %}
+
+									<span class="badge bg-success">
+										Aucune annulation
+									</span>
+
+								{% endif %}
+							</td>
+
+
+						</tr>
+
+					{% else %}
+
+						<tr>
+							<td colspan="9" class="text-center text-muted py-4">
+								Aucune séance programmée.
+							</td>
+						</tr>
+
+					{% endfor %}
+
+				</tbody>
+
+			</table>
+
+		</div>
+
+	</div>
+
+{% endblock %}

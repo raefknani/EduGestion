@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit AnnulationSeance{% endblock %}
+
+{% block body %}
+    <h1>Edit AnnulationSeance</h1>
+
+    {{ include('annulation_seance/_form.html.twig', {'button_label': 'Update'}) }}
+
+    <a href="{{ path('app_annulation_seance_index') }}">back to list</a>
+
+    {{ include('annulation_seance/_delete_form.html.twig') }}
+{% endblock %}

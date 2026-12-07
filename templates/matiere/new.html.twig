@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ajouter une matière
+{% endblock %}
+
+{% block body %}
+
+	<div class="container py-5" style="max-width: 850px;">
+
+		<a href="{{ path('app_matiere_index') }}" class="text-decoration-none">
+			← Retour aux matières
+		</a>
+
+		<div class="card border-0 shadow-sm mt-4">
+
+			<div class="card-body p-4">
+
+				<h2 class="fw-bold mb-3">
+					Ajouter une matière
+				</h2>
+
+				{{ form_start(form) }}
+
+				{{ form_row(form.nom) }}
+				{{ form_row(form.code) }}
+				{{ form_row(form.coefficient) }}
+
+				<div class="d-flex justify-content-end gap-2 mt-4">
+
+					<a href="{{ path('app_matiere_index') }}" class="btn btn-outline-secondary">
+						Annuler
+					</a>
+
+					<button type="submit" class="btn btn-primary">
+						Enregistrer la matière
+					</button>
+
+				</div>
+
+				{{ form_end(form) }}
+
+			</div>
+
+		</div>
+
+	</div>
+
+{% endblock %}

@@ -1,0 +1,8 @@
+<form method="post" action="{{ path('app_etudiant_delete', {'id': etudiant.id}) }}" onsubmit="return confirm('Voulez-vous vraiment supprimer cet étudiant ?');">
+
+	<input type="hidden" name="_token" value="{{ csrf_token('delete' ~ etudiant.id) }}">
+
+	<button type="submit" class="btn btn-outline-danger">
+		Supprimer l'étudiant
+	</button>
+</form>

@@ -1,0 +1,48 @@
+{{ form_start(form) }}
+
+{{ form_errors(form) }}
+
+<div class="row g-4">
+
+	<div class="col-md-6">
+		{{ form_row(form.nom, {
+                'label': 'Nom du groupe',
+                'attr': {
+                    'placeholder': 'Exemple : GI2-A'
+                }
+            }) }}
+	</div>
+
+	<div class="col-md-6">
+		{{ form_row(form.niveau, {
+                'label': 'Niveau',
+                'attr': {
+                    'placeholder': 'Exemple : 2ème année'
+                }
+            }) }}
+	</div>
+
+	<div class="col-12">
+		{{ form_row(form.filiere, {
+                'label': 'Filière',
+                'attr': {
+                    'placeholder': 'Exemple : Génie informatique'
+                }
+            }) }}
+	</div>
+
+</div>
+
+<div class="d-flex justify-content-end gap-2 mt-4">
+
+	<a href="{{ path('app_groupe_index') }}" class="btn btn-outline-secondary">
+		Annuler
+	</a>
+
+	<button type="submit" class="btn btn-primary">
+		{{ button_label|default('Enregistrer le groupe') }}
+	</button>
+
+</div>
+
+{{ form_end(form) }}

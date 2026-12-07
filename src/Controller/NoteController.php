@@ -14,9 +14,6 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/note')]
 final class NoteController extends AbstractController
 {
-    
-    
-
 #[Route('/', name: 'app_note_index', methods: ['GET'])]
 public function index(
     Request $request,

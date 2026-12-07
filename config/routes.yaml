@@ -7,5 +7,10 @@
 # To list all registered routes, run the following command:
 #   bin/console debug:router
 
+app_admin_annulations:
+    path: /admin/annulations
+    controller: App\Controller\AnnulationSeanceController::index
+    methods: [GET]
+
 controllers:
     resource: routing.controllers

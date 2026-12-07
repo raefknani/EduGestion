@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des matières
+{% endblock %}
+
+{% block body %}
+
+	<div class="container py-5">
+
+		<div class="d-flex justify-content-between
+				                align-items-center mb-4">
+
+			<h2 class="fw-bold">
+				Gestion des matières
+			</h2>
+
+			<a href="{{ path('app_matiere_new') }}" class="btn btn-primary">
+				+ Ajouter une matière
+			</a>
+
+		</div>
+
+		<div class="card border-0 shadow-sm">
+
+			<div class="table-responsive">
+
+				<table class="table table-hover align-middle mb-0">
+
+					<thead>
+						<tr>
+							<th>Nom</th>
+							<th>Code</th>
+							<th>Coefficient</th>
+						</tr>
+					</thead>
+
+					<tbody>
+
+						{% for matiere in matieres %}
+
+							<tr>
+								<td>{{ matiere.nom }}</td>
+								<td>{{ matiere.code }}</td>
+								<td>{{ matiere.coefficient }}</td>
+							</tr>
+
+						{% else %}
+
+							<tr>
+								<td colspan="3" class="text-center py-4 text-muted">
+									Aucune matière enregistrée.
+								</td>
+							</tr>
+
+						{% endfor %}
+
+					</tbody>
+
+				</table>
+
+			</div>
+
+		</div>
+
+	</div>
+
+{% endblock %}
