@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ titre }} - EduGestion{% endblock %}
+
+{% block body %}
+	<div class="container py-4 py-lg-5 edu-form-page">
+		<div class="mb-4">
+			<p class="text-primary fw-semibold mb-1">Espace professeur</p>
+			<h1 class="h2 fw-bold">{{ titre }}</h1>
+			<p class="text-muted">Vous pouvez noter les étudiants des groupes et matières qui vous sont affectés.</p>
+		</div>
+		<div class="card border-0 shadow-sm">
+			<div class="card-body p-4">
+				{{ include('note/_form.html.twig', {
+					return_route: 'app_professor_notes',
+					button_label: button_label
+				}) }}
+			</div>
+		</div>
+	</div>
+{% endblock %}

@@ -1,4 +1,4 @@
-<form method="post" action="{{ path('app_annulation_seance_delete', {'id': annulation_seance.id}) }}" onsubmit="return confirm('Are you sure you want to delete this item?');">
+<form method="post" action="{{ path('app_annulation_seance_delete', {'id': annulation_seance.id}) }}" data-confirm-message="Supprimer cette annulation ?" onsubmit="return confirm('Supprimer cette annulation ?');">
     <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ annulation_seance.id) }}">
     <button class="btn">Delete</button>
 </form>

@@ -116,7 +116,7 @@
 													{{ annulation.dateAnnulation|date('d/m/Y') }}
 												</span>
 
-												<form method="post" action="{{ path('app_seance_reactiver', { id: annulation.id }) }}" onsubmit="return confirm('Réactiver cette occurrence ?');">
+												<form method="post" action="{{ path('app_seance_reactiver', { id: annulation.id }) }}" data-confirm-message="Réactiver cette occurrence ?" onsubmit="return confirm('Réactiver cette occurrence ?');">
 
 													<input type="hidden" name="_token" value="{{ csrf_token( 'reactiver_annulation_' ~ annulation.id ) }}">
 

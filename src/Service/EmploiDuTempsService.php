@@ -169,6 +169,73 @@ class EmploiDuTempsService
         ];
     }
 
+    /**
+     * Occurrences à venir pour un étudiant (groupe) ou un professeur.
+     *
+     * @return list<array{seance: Seance, date: \DateTimeImmutable}>
+     */
+    public function prochainesSeances(
+        \DateTimeImmutable $maintenant,
+        ?Groupe $groupe = null,
+        ?Professeur $professeur = null,
+        int $limite = 5,
+        int $horizonJours = 60
+    ): array {
+        if ($limite < 1 || $horizonJours < 1) {
+            throw new \InvalidArgumentException('La limite et l’horizon doivent être positifs.');
+        }
+
+        $aujourdhui = $maintenant->setTime(0, 0);
+        $finPeriode = $aujourdhui->modify("+{$horizonJours} days");
+        $seances = $this->seanceRepository->findPourPeriode($aujourdhui, $finPeriode, $groupe, $professeur);
+        $annulations = $this->annulationRepository->findDatesAnnuleesParSeance(
+            array_map(static fn (Seance $seance): ?int => $seance->getId(), $seances),
+            $aujourdhui,
+            $finPeriode
+        );
+        $resultat = [];
+
+        for ($date = $aujourdhui; $date <= $finPeriode; $date = $date->modify('+1 day')) {
+            $numeroJour = (int) $date->format('N');
+            if ($numeroJour > \count(self::JOURS)) {
+                continue;
+            }
+
+            $jour = self::JOURS[$numeroJour - 1];
+            foreach ($seances as $seance) {
+                if (!$this->aLieuLe($seance, $jour, $date->format('Y-m-d'))) {
+                    continue;
+                }
+
+                $id = $seance->getId();
+                if ($id === null || isset($annulations[$id][$date->format('Y-m-d')])) {
+                    continue;
+                }
+
+                $heureDebut = $seance->getHeureDebut();
+                if ($heureDebut === null) {
+                    continue;
+                }
+
+                $debut = $date->setTime(
+                    (int) $heureDebut->format('H'),
+                    (int) $heureDebut->format('i'),
+                    (int) $heureDebut->format('s')
+                );
+                if ($debut <= $maintenant) {
+                    continue;
+                }
+
+                $resultat[] = ['seance' => $seance, 'date' => $date];
+                if (\count($resultat) >= $limite) {
+                    break 2;
+                }
+            }
+        }
+
+        return $resultat;
+    }
+
     /** La séance récurrente a-t-elle une occurrence ce jour-là ? */
     private function aLieuLe(Seance $seance, string $jour, string $ymd): bool
     {

@@ -40,10 +40,50 @@
 						<div class="d-flex justify-content-between
 								                                align-items-center py-3 border-bottom">
 							<span class="text-muted">
-								Nom de l'étudiant
+								Étudiant
 							</span>
-							<span class="fw-semibold">
-								{{ absence.nomEtudiant }}
+							<span class="fw-semibold text-end">
+								{{ absence.etudiant.prenom }} {{ absence.etudiant.nom }} ({{ absence.etudiant.matricule }})
+							</span>
+						</div>
+
+						<div class="d-flex justify-content-between
+								                                align-items-center py-3 border-bottom">
+							<span class="text-muted">
+								Groupe
+							</span>
+							<span class="fw-semibold text-end">
+								{{ absence.seance.groupe.nom }}
+							</span>
+						</div>
+
+						<div class="d-flex justify-content-between
+								                                align-items-center py-3 border-bottom">
+							<span class="text-muted">
+								Matière
+							</span>
+							<span class="fw-semibold text-end">
+								{{ absence.seance.matiere.nom }}
+							</span>
+						</div>
+
+						<div class="d-flex justify-content-between
+								                                align-items-center py-3 border-bottom">
+							<span class="text-muted">
+								Professeur
+							</span>
+							<span class="fw-semibold text-end">
+								{{ absence.seance.professeur.prenom }} {{ absence.seance.professeur.nom }}
+							</span>
+						</div>
+
+						<div class="d-flex justify-content-between
+								                                align-items-center py-3 border-bottom">
+							<span class="text-muted">
+								Séance
+							</span>
+							<span class="fw-semibold text-end">
+								{{ absence.seance.jourSemaine }} {{ absence.seance.heureDebut|date('H:i') }}-{{ absence.seance.heureFin|date('H:i') }}, salle {{ absence.seance.salle.numero }}
 							</span>
 						</div>
 

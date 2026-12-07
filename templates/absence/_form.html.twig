@@ -1,19 +1,31 @@
 {{ form_start(form) }}
 
+{{ form_errors(form) }}
+
+
 <div class="mb-4">
 
-	{{ form_label(form.nomEtudiant, "Nom de l'étudiant", {
+	{{ form_label(form.etudiant, null, {
         'label_attr': {'class': 'form-label fw-semibold'}
     }) }}
 
-	{{ form_widget(form.nomEtudiant, {
-        'attr': {
-            'class': 'form-control',
-            'placeholder': 'Ex : Ahmed Ben Ali'
-        }
+	{{ form_widget(form.etudiant) }}
+
+	{{ form_errors(form.etudiant) }}
+
+</div>
+
+<div class="mb-4">
+
+	{{ form_label(form.seance, null, {
+        'label_attr': {'class': 'form-label fw-semibold'}
     }) }}
 
-	{{ form_errors(form.nomEtudiant) }}
+	{{ form_widget(form.seance) }}
+
+	{{ form_help(form.seance) }}
+
+	{{ form_errors(form.seance) }}
 
 </div>
 
@@ -28,6 +40,8 @@
             'class': 'form-control'
         }
     }) }}
+
+	{{ form_help(form.dateAbsence) }}
 
 	{{ form_errors(form.dateAbsence) }}
 

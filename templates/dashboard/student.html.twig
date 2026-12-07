@@ -1,54 +1,136 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}
-	Mon emploi du temps - EduGestion
-{% endblock %}
+{% block title %}Mon espace étudiant - EduGestion 2.0{% endblock %}
 
 {% block body %}
-
 	<div class="container-xxl py-4 py-lg-5">
-
 		{% if etudiant %}
-
-			<div class="edt-profil">
-				<div class="edt-profil-avatar" aria-hidden="true">
-					{{ etudiant.prenom|first|upper }}{{ etudiant.nom|first|upper }}
-				</div>
-
+			<div class="edt-profil mb-4">
+				<div class="edt-profil-avatar" aria-hidden="true">{{ etudiant.prenom|first|upper }}{{ etudiant.nom|first|upper }}</div>
 				<div class="flex-grow-1">
 					<p class="edt-profil-role">Espace étudiant</p>
-					<h2 class="edt-profil-nom">{{ etudiant.prenom }} {{ etudiant.nom }}</h2>
+					<h1 class="edt-profil-nom">{{ etudiant.prenom }} {{ etudiant.nom }}</h1>
 					<ul class="edt-profil-infos">
 						<li>Matricule <strong>{{ etudiant.matricule }}</strong></li>
 						<li>Groupe <strong>{{ etudiant.groupe ? etudiant.groupe.nom : 'Non affecté' }}</strong></li>
-						{% if etudiant.groupe %}
-							<li>{{ etudiant.groupe.niveau }} · {{ etudiant.groupe.filiere }}</li>
-						{% endif %}
+						{% if etudiant.groupe %}<li>{{ etudiant.groupe.niveau }} · {{ etudiant.groupe.filiere }}</li>{% endif %}
 					</ul>
 				</div>
 			</div>
+
+			<div class="row g-3 mb-4">
+				<div class="col-6 col-lg-3">
+					<div class="card border-0 shadow-sm h-100"><div class="card-body">
+						<div class="text-muted small">Moyenne générale</div>
+						<div class="fs-3 fw-bold">{{ resumeNotes.moyenne is not null ? resumeNotes.moyenne|number_format(2, ',', ' ') : '—' }}<span class="fs-6 text-muted"> / 20</span></div>
+					</div></div>
+				</div>
+				<div class="col-6 col-lg-3">
+					<div class="card border-0 shadow-sm h-100"><div class="card-body">
+						<div class="text-muted small">Absences enregistrées</div>
+						<div class="fs-3 fw-bold">{{ nombreAbsences }}</div>
+					</div></div>
+				</div>
+				<div class="col-6 col-lg-3">
+					<div class="card border-0 shadow-sm h-100"><div class="card-body">
+						<div class="text-muted small">Notes disponibles</div>
+						<div class="fs-3 fw-bold">{{ resumeNotes.total }}</div>
+					</div></div>
+				</div>
+				<div class="col-6 col-lg-3">
+					<a href="{{ path('app_student_notes') }}" class="card border-0 shadow-sm h-100 text-decoration-none text-reset"><div class="card-body d-flex flex-column justify-content-between">
+						<div class="text-muted small">Résultats détaillés</div>
+						<div class="fw-semibold text-primary">Consulter mes notes <span aria-hidden="true">→</span></div>
+					</div></a>
+				</div>
+			</div>
+
+			<div class="row g-4 mb-4">
+				<div class="col-lg-6">
+					<section class="card border-0 shadow-sm h-100">
+						<div class="card-body p-4">
+							<div class="d-flex justify-content-between align-items-center mb-3">
+								<div><h2 class="h5 fw-bold mb-1">Prochaines séances</h2><p class="text-muted small mb-0">Votre groupe · 60 prochains jours</p></div>
+								<a href="{{ path('app_student_dashboard') }}" class="btn btn-outline-primary btn-sm">Emploi du temps</a>
+							</div>
+							{% if prochainesSeances is not empty %}
+								<div class="list-group list-group-flush">
+									{% for occurrence in prochainesSeances %}
+										{% set seance = occurrence.seance %}
+										<div class="list-group-item px-0 py-3 d-flex gap-3 align-items-start">
+											<div class="text-center rounded-3 bg-light px-3 py-2 flex-shrink-0">
+												<div class="small text-muted">{{ occurrence.date|date('d/m/Y') }}</div>
+												<div class="fw-bold">{{ seance.heureDebut|date('H:i') }}</div>
+											</div>
+											<div class="flex-grow-1">
+												<div class="fw-semibold">{{ seance.matiere.nom }}</div>
+												<div class="small text-muted">{{ seance.heureDebut|date('H:i') }}–{{ seance.heureFin|date('H:i') }} · {{ seance.professeur.prenom }} {{ seance.professeur.nom }} · Salle {{ seance.salle.numero }}</div>
+											</div>
+										</div>
+									{% endfor %}
+								</div>
+							{% else %}
+								<p class="text-muted mb-0">{{ etudiant.groupe ? 'Aucune séance à venir n’est programmée sur les 60 prochains jours.' : 'Aucun groupe ne vous est affecté.' }}</p>
+							{% endif %}
+						</div>
+					</section>
+				</div>
+
+				<div class="col-lg-6">
+					<section class="card border-0 shadow-sm h-100">
+						<div class="card-body p-4">
+							<div class="d-flex justify-content-between align-items-center mb-3">
+								<div><h2 class="h5 fw-bold mb-1">Moyennes par matière</h2><p class="text-muted small mb-0">Calculées sur vos notes enregistrées</p></div>
+								<a href="{{ path('app_student_notes') }}" class="btn btn-outline-primary btn-sm">Toutes les notes</a>
+							</div>
+							{% if resumeNotes.parMatiere is not empty %}
+								{% for statistique in resumeNotes.parMatiere %}
+									<div class="mb-3">
+										<div class="d-flex justify-content-between small mb-1"><span>{{ statistique.matiere }} <span class="text-muted">({{ statistique.total }})</span></span><strong>{{ statistique.moyenne|number_format(2, ',', ' ') }} / 20</strong></div>
+										<progress class="edu-progress {{ statistique.moyenne >= 10 ? 'edu-progress--success' : 'edu-progress--warning' }}" max="20" value="{{ statistique.moyenne }}" aria-label="Moyenne {{ statistique.moyenne }} sur 20 en {{ statistique.matiere }}"></progress>
+									</div>
+								{% endfor %}
+							{% else %}
+								<p class="text-muted mb-0">Aucune moyenne disponible.</p>
+							{% endif %}
+						</div>
+					</section>
+				</div>
+			</div>
+
+			<section class="card border-0 shadow-sm mb-4">
+				<div class="card-body p-4">
+					<h2 class="h5 fw-bold mb-3">Dernières notes</h2>
+					{% if dernieresNotes is not empty %}
+						<div class="table-responsive">
+							<table class="table table-hover align-middle mb-0">
+								<thead class="table-light"><tr><th>Matière</th><th>Évaluation</th><th>Date</th><th>Note / 20</th></tr></thead>
+								<tbody>
+									{% for note in dernieresNotes %}
+										<tr>
+											<td class="fw-semibold">{{ note.matiere.nom }}</td>
+											<td>{{ note.evaluation }}</td>
+											<td>{{ note.dateEvaluation ? note.dateEvaluation|date('d/m/Y') : 'Date à préciser' }}</td>
+											<td><span class="badge {{ note.note >= 10 ? 'text-bg-success' : 'text-bg-danger' }}">{{ note.note|number_format(2, ',', ' ') }} / 20</span></td>
+										</tr>
+									{% endfor %}
+								</tbody>
+							</table>
+						</div>
+					{% else %}
+						<p class="text-muted mb-0">Aucune note n'est enregistrée pour le moment.</p>
+					{% endif %}
+				</div>
+			</section>
 
 			{% if edt %}
 				{{ include('emploi_du_temps/_semaine.html.twig', {
 					route: 'app_student_dashboard',
 					afficher: {professeur: true, groupe: false, salle: true}
 				}) }}
-			{% else %}
-				<div class="alert alert-info">
-					Vous n'êtes affecté(e) à aucun groupe pour le moment :
-					votre emploi du temps apparaîtra dès votre affectation.
-				</div>
 			{% endif %}
-
 		{% else %}
-
-			<div class="alert alert-warning">
-				Aucun profil étudiant n'est associé à votre compte.
-				Veuillez contacter l'administration.
-			</div>
-
+			<div class="alert alert-warning">Aucun profil étudiant n'est associé à votre compte. Veuillez contacter l'administration.</div>
 		{% endif %}
-
 	</div>
-
 {% endblock %}

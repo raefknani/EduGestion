@@ -152,6 +152,10 @@
 							<a href="{{ path('app_seance_annuler', {id: s.id, date: occ.date|date('Y-m-d')}) }}" class="edt-seance-action">
 								Annuler ce jour
 							</a>
+						{% elseif appel|default(false) and occ.date|date('Y-m-d') <= 'now'|date('Y-m-d') %}
+							<a href="{{ path('app_professor_appel', {id: s.id, date: occ.date|date('Y-m-d')}) }}" class="edt-seance-action">
+								Faire l'appel
+							</a>
 						{% endif %}
 					</article>
 				{% else %}

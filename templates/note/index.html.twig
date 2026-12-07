@@ -1,112 +1,108 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Gestion des notes
-{% endblock %}
+{% block title %}Gestion des notes - EduGestion{% endblock %}
 
 {% block body %}
-	<div class="container mt-4">
-
-		<h1 class="mb-4">Gestion des notes</h1>
-
-		{# Search form #}
-
-		<form method="get" action="{{ path('app_note_index') }}" class="row g-2 mb-4">
-
-			<div class="col-md-4">
-				<input type="text" name="search" class="form-control" placeholder="Rechercher un étudiant..." value="{{ search|default('') }}">
+	<div class="container-xxl py-4 py-lg-5">
+		<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+			<div>
+				<p class="text-primary fw-semibold mb-1">Suivi pédagogique</p>
+				<h1 class="h2 fw-bold mb-0">Gestion des notes</h1>
 			</div>
-
-			<div class="col-md-4">
-				<select name="matiere" class="form-select">
-					<option value="">Toutes les matières</option>
-
-					{% for m in matieres %}
-						<option value="{{ m }}" {% if matiere == m %} selected {% endif %}>
-							{{ m }}
-						</option>
-					{% endfor %}
-				</select>
-			</div>
-
-			<div class="col-md-2">
-				<button type="submit" class="btn btn-primary w-100">
-					Rechercher
-				</button>
-			</div>
-
-			<div class="col-md-2">
-				<a href="{{ path('app_note_index') }}" class="btn btn-secondary w-100">
-					Réinitialiser
-				</a>
-			</div>
-		</form>
-
-
-		{# Add new grade #}
-		<a href="{{ path('app_note_new') }}" class="btn btn-success mb-3">
-			+ Ajouter une note
-		</a>
-
-		{# Notes table #}
-
-		<div class="table-responsive">
-			<table class="table table-striped table-hover
-					                  table-bordered align-middle">
-
-				<thead class="table-dark">
-					<tr>
-						<th>ID</th>
-						<th>Nom étudiant</th>
-						<th>Matière</th>
-						<th>Note / 20</th>
-						<th>Actions</th>
-					</tr>
-				</thead>
-
-				<tbody>
-					{% for note in notes %}
-						<tr>
-							<td>{{ note.id }}</td>
-
-							<td>{{ note.nomEtudiant }}</td>
-
-							<td>{{ note.matiere }}</td>
-
-							<td>
-								{% if note.note >= 10 %}
-									<span class="badge bg-success">
-										{{ note.note }}/20
-									</span>
-								{% else %}
-									<span class="badge bg-danger">
-										{{ note.note }}/20
-									</span>
-								{% endif %}
-							</td>
-
-							<td>
-								<a href="{{ path('app_note_show', { 'id': note.id }) }}" class="btn btn-info btn-sm">
-									Voir
-								</a>
-
-								<a href="{{ path('app_note_edit', { 'id': note.id }) }}" class="btn btn-warning btn-sm">
-									Modifier
-								</a>
-							</td>
-						</tr>
-
-					{% else %}
-						<tr>
-							<td colspan="5" class="text-center py-4">
-								Aucune note trouvée
-							</td>
-						</tr>
-					{% endfor %}
-				</tbody>
-
-			</table>
+			<a href="{{ path('app_note_new') }}" class="btn btn-primary">+ Ajouter une note</a>
 		</div>
 
+		<div class="row g-3 mb-4">
+			<div class="col-sm-6 col-lg-3">
+				<div class="card border-0 shadow-sm h-100"><div class="card-body">
+					<div class="text-muted small">Évaluations affichées</div>
+					<div class="fs-3 fw-bold">{{ stats.total }}</div>
+				</div></div>
+			</div>
+			<div class="col-sm-6 col-lg-3">
+				<div class="card border-0 shadow-sm h-100"><div class="card-body">
+					<div class="text-muted small">Moyenne des notes filtrées</div>
+					<div class="fs-3 fw-bold">{{ stats.moyenne|number_format(2, ',', ' ') }}<span class="fs-6 text-muted"> / 20</span></div>
+				</div></div>
+			</div>
+			{% for stat in stats.parMatiere %}
+				<div class="col-sm-6 col-lg-3">
+					<div class="card border-0 shadow-sm h-100"><div class="card-body">
+						<div class="text-muted small">{{ stat.matiere.nom }} · {{ stat.total }} évaluation{{ stat.total > 1 ? 's' : '' }}</div>
+						<div class="fs-3 fw-bold">{{ stat.moyenne|number_format(2, ',', ' ') }}<span class="fs-6 text-muted"> / 20</span></div>
+					</div></div>
+				</div>
+			{% endfor %}
+		</div>
 
+		<div class="card border-0 shadow-sm mb-4">
+			<div class="card-body">
+				<h2 class="h5 fw-bold mb-3">Filtres</h2>
+				<form method="get" action="{{ path('app_note_index') }}" class="row g-3 align-items-end">
+					<div class="col-md-3">
+						<label class="form-label" for="filtre-groupe">Groupe</label>
+						<select id="filtre-groupe" name="groupe" class="form-select">
+							<option value="">Tous les groupes</option>
+							{% for groupe in groupes %}
+								<option value="{{ groupe.id }}" {{ filtres.groupe|default('') == groupe.id ? 'selected' : '' }}>{{ groupe.nom }}</option>
+							{% endfor %}
+						</select>
+					</div>
+					<div class="col-md-3">
+						<label class="form-label" for="filtre-matiere">Matière</label>
+						<select id="filtre-matiere" name="matiere" class="form-select">
+							<option value="">Toutes les matières</option>
+							{% for matiere in matieres %}
+								<option value="{{ matiere.id }}" {{ filtres.matiere|default('') == matiere.id ? 'selected' : '' }}>{{ matiere.nom }}</option>
+							{% endfor %}
+						</select>
+					</div>
+					<div class="col-md-3">
+						<label class="form-label" for="filtre-professeur">Professeur</label>
+						<select id="filtre-professeur" name="professeur" class="form-select">
+							<option value="">Tous les professeurs</option>
+							{% for professeur in professeurs %}
+								<option value="{{ professeur.id }}" {{ filtres.professeur|default('') == professeur.id ? 'selected' : '' }}>{{ professeur.prenom }} {{ professeur.nom }}</option>
+							{% endfor %}
+						</select>
+					</div>
+					<div class="col-md-3 d-flex gap-2">
+						<button type="submit" class="btn btn-primary flex-grow-1">Filtrer</button>
+						<a href="{{ path('app_note_index') }}" class="btn btn-outline-secondary">Effacer</a>
+					</div>
+				</form>
+			</div>
+		</div>
+
+		<div class="card border-0 shadow-sm">
+			<div class="table-responsive">
+				<table class="table table-hover align-middle mb-0">
+					<thead class="table-light">
+						<tr>
+							<th>Étudiant</th><th>Groupe</th><th>Matière</th><th>Évaluation</th><th>Professeur</th><th>Date</th><th>Note / 20</th><th>Actions</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for note in notes %}
+							<tr>
+								<td class="fw-semibold">{{ note.etudiant ? note.etudiant.prenom ~ ' ' ~ note.etudiant.nom : note.legacyNomEtudiant|default('À rattacher') }}</td>
+								<td>{{ note.groupe ? note.groupe.nom : '—' }}</td>
+								<td>{{ note.matiere ? note.matiere.nom : note.legacyMatiere|default('À rattacher') }}</td>
+								<td><div>{{ note.evaluation }}</div><span class="badge text-bg-light">{{ note.typeEvaluation ? note.typeEvaluation|capitalize : 'Type à préciser' }}</span></td>
+								<td>{{ note.professeur ? note.professeur.prenom ~ ' ' ~ note.professeur.nom : 'À rattacher' }}</td>
+								<td>{{ note.dateEvaluation ? note.dateEvaluation|date('d/m/Y') : 'Date à préciser' }}</td>
+								<td><span class="badge {{ note.note >= 10 ? 'text-bg-success' : 'text-bg-danger' }}">{{ note.note|number_format(2, ',', ' ') }} / 20</span></td>
+								<td class="text-nowrap">
+									<a href="{{ path('app_note_show', {id: note.id}) }}" class="btn btn-outline-secondary btn-sm">Voir</a>
+									<a href="{{ path('app_note_edit', {id: note.id}) }}" class="btn btn-outline-primary btn-sm">Modifier</a>
+								</td>
+							</tr>
+						{% else %}
+							<tr><td colspan="8" class="text-center text-muted py-5">Aucune note ne correspond à ces filtres.</td></tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		</div>
 	</div>
 {% endblock %}

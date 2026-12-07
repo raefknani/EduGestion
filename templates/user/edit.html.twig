@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block body %}
-	<div class="container py-5" style="max-width: 800px;">
+	<div class="container py-5 edu-form-page">
 
 		<div class="card border-0 shadow-sm">
 
@@ -62,7 +62,7 @@
 						                    ou professeur ne peuvent pas être supprimés.
 					</p>
 
-					<form method="post" action="{{ path('app_user_delete', {'id': user.id}) }}" onsubmit="return confirm('Confirmer la suppression définitive de cet utilisateur ?');">
+					<form method="post" action="{{ path('app_user_delete', {'id': user.id}) }}" data-confirm-message="Confirmer la suppression définitive de cet utilisateur ?" onsubmit="return confirm('Confirmer la suppression définitive de cet utilisateur ?');">
 
 						<input type="hidden" name="_token" value="{{ csrf_token('delete_user' ~ user.id) }}">
 

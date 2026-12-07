@@ -49,7 +49,7 @@ security:
         - { path: ^/student(/|$), roles: ROLE_STUDENT }
         - { path: ^/professor(/|$), roles: ROLE_PROFESSOR }
 
-        # CRUD existants réservés à l'administrateur
+        # Administration des notes, absences et salles.
         - { path: ^/note(/|$), roles: ROLE_ADMIN }
         - { path: ^/absence(/|$), roles: ROLE_ADMIN }
         - { path: ^/salle(/|$), roles: ROLE_ADMIN }

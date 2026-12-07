@@ -1,0 +1,95 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes absences - EduGestion
+{% endblock %}
+
+{% block body %}
+
+	<div class="container py-5">
+
+		<h2 class="fw-bold mb-1">Mes absences</h2>
+
+		{% if etudiant %}
+
+			<p class="text-muted mb-4">
+				{{ etudiant.prenom }} {{ etudiant.nom }} — groupe
+				{{ etudiant.groupe ? etudiant.groupe.nom : 'non affecté' }}.
+				Pour justifier une absence, adressez-vous à l'administration.
+			</p>
+
+			<div class="row g-3 mb-4">
+				<div class="col-sm-4">
+					<div class="card p-3 h-100">
+						<span class="text-muted small">Total des absences</span>
+						<span class="fs-3 fw-bold">{{ stats.total }}</span>
+					</div>
+				</div>
+				<div class="col-sm-4">
+					<div class="card p-3 h-100">
+						<span class="text-muted small">Justifiées</span>
+						<span class="fs-3 fw-bold text-success">{{ stats.justifiees }}</span>
+					</div>
+				</div>
+				<div class="col-sm-4">
+					<div class="card p-3 h-100">
+						<span class="text-muted small">Non justifiées</span>
+						<span class="fs-3 fw-bold text-danger">{{ stats.nonJustifiees }}</span>
+					</div>
+				</div>
+			</div>
+
+			{% if stats.parMatiere is not empty %}
+				<p class="mb-3">
+					{% for ligne in stats.parMatiere %}
+						<span class="badge text-bg-light border me-1">{{ ligne.libelle }} : {{ ligne.total }}</span>
+					{% endfor %}
+				</p>
+			{% endif %}
+
+			<div class="table-responsive">
+				<table class="table table-hover align-middle">
+					<thead class="table-dark">
+						<tr>
+							<th>Date</th>
+							<th>Horaire</th>
+							<th>Matière</th>
+							<th>Professeur</th>
+							<th>Justification</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for absence in absences %}
+							<tr>
+								<td>{{ absence.seance.jourSemaine }} {{ absence.dateAbsence|date('d/m/Y') }}</td>
+								<td>{{ absence.seance.heureDebut|date('H:i') }} - {{ absence.seance.heureFin|date('H:i') }}</td>
+								<td>{{ absence.seance.matiere.nom }}</td>
+								<td>{{ absence.seance.professeur.prenom }} {{ absence.seance.professeur.nom }}</td>
+								<td>
+									{% if absence.justifiee %}
+										<span class="badge bg-success">Justifiée</span>
+									{% else %}
+										<span class="badge bg-danger">Non justifiée</span>
+									{% endif %}
+								</td>
+							</tr>
+						{% else %}
+							<tr>
+								<td colspan="5" class="text-center py-4">Aucune absence enregistrée.</td>
+							</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+
+		{% else %}
+
+			<div class="alert alert-warning mt-3">
+				Aucun profil étudiant n'est associé à votre compte.
+				Veuillez contacter l'administration.
+			</div>
+
+		{% endif %}
+
+	</div>
+
+{% endblock %}

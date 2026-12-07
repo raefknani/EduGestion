@@ -9,51 +9,41 @@
 
 		<h1 class="mb-4">Gestion des absences</h1>
 
-		{# Search and filters #}
-		<form method="get" action="{{ path('app_absence_index') }}" class="row g-2 mb-4">
+		{# Filtres #}
+		{{ include('absence/_filtres.html.twig', {route: 'app_absence_index'}) }}
 
-			<div class="col-md-3">
-				<input type="text" name="search" class="form-control" placeholder="Nom étudiant..." value="{{ search|default('') }}">
+		{# Résumé des absences filtrées #}
+		<div class="row g-3 mb-4">
+			<div class="col-sm-4">
+				<div class="card p-3 h-100">
+					<span class="text-muted small">Absences</span>
+					<span class="fs-3 fw-bold">{{ stats.total }}</span>
+				</div>
 			</div>
-
-			<div class="col-md-3">
-				<input type="date" name="date" class="form-control" value="{{ date|default('') }}">
+			<div class="col-sm-4">
+				<div class="card p-3 h-100">
+					<span class="text-muted small">Justifiées</span>
+					<span class="fs-3 fw-bold text-success">{{ stats.justifiees }}</span>
+				</div>
 			</div>
-
-			<div class="col-md-3">
-				<select name="justifiee" class="form-select">
-
-					<option value="">
-						Toutes les absences
-					</option>
-
-					<option value="1" {% if justifiee|default('') is same as('1') %} selected {% endif %}>
-						Justifiées
-					</option>
-
-					<option value="0" {% if justifiee|default('') is same as('0') %} selected {% endif %}>
-						Non justifiées
-					</option>
-
-				</select>
+			<div class="col-sm-4">
+				<div class="card p-3 h-100">
+					<span class="text-muted small">Non justifiées</span>
+					<span class="fs-3 fw-bold text-danger">{{ stats.nonJustifiees }}</span>
+				</div>
 			</div>
-
-			<div class="col-md-3 d-flex gap-2">
-				<button type="submit" class="btn btn-primary">
-					Rechercher
-				</button>
-
-				<a href="{{ path('app_absence_index') }}" class="btn btn-secondary">
-					Réinitialiser
-				</a>
-			</div>
-
-		</form>
+		</div>
 
 		{# Add absence button #}
-		<a href="{{ path('app_absence_new') }}" class="btn btn-success mb-3">
-			+ Ajouter une absence
-		</a>
+		<div class="d-flex flex-wrap gap-2 mb-3">
+			<a href="{{ path('app_absence_new') }}" class="btn btn-success">
+				+ Ajouter une absence
+			</a>
+
+			<a href="{{ path('app_absence_statistiques', saisie) }}" class="btn btn-outline-primary">
+				Statistiques
+			</a>
+		</div>
 
 		{# Absences table #}
 		<div class="table-responsive">
@@ -62,9 +52,11 @@
 
 				<thead class="table-dark">
 					<tr>
-						<th>ID</th>
-						<th>Nom étudiant</th>
-						<th>Date d'absence</th>
+						<th>Date</th>
+						<th>Étudiant</th>
+						<th>Groupe</th>
+						<th>Matière</th>
+						<th>Professeur</th>
 						<th>Justification</th>
 						<th>Actions</th>
 					</tr>
@@ -75,17 +67,25 @@
 					{% for absence in absences %}
 
 						<tr>
-							<td>{{ absence.id }}</td>
-
-							<td>{{ absence.nomEtudiant }}</td>
+							<td>
+								{{ absence.dateAbsence|date('d/m/Y') }}
+								<div class="small text-muted">
+									{{ absence.seance.jourSemaine }}
+									{{ absence.seance.heureDebut|date('H:i') }}-{{ absence.seance.heureFin|date('H:i') }}
+								</div>
+							</td>
 
 							<td>
-								{% if absence.dateAbsence %}
-									{{ absence.dateAbsence|date('d/m/Y') }}
-								{% else %}
-									-
-								{% endif %}
+								{{ absence.etudiant.nom|upper }}
+								{{ absence.etudiant.prenom }}
+								<div class="small text-muted">{{ absence.etudiant.matricule }}</div>
 							</td>
+
+							<td>{{ absence.seance.groupe.nom }}</td>
+
+							<td>{{ absence.seance.matiere.nom }}</td>
+
+							<td>{{ absence.seance.professeur.prenom }} {{ absence.seance.professeur.nom }}</td>
 
 							<td>
 								{% if absence.justifiee %}
@@ -110,6 +110,11 @@
 										Modifier
 									</a>
 
+									{{ include('absence/_delete_form.html.twig', {
+										button_label: 'Supprimer',
+										button_class: 'btn btn-outline-danger btn-sm'
+									}) }}
+
 								</div>
 							</td>
 						</tr>
@@ -117,7 +122,7 @@
 					{% else %}
 
 						<tr>
-							<td colspan="5" class="text-center py-4">
+							<td colspan="7" class="text-center py-4">
 								Aucune absence trouvée
 							</td>
 						</tr>

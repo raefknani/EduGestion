@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block body %}
-	<div class="container py-5" style="max-width: 760px;">
+	<div class="container py-5 edu-form-page edu-form-page--medium">
 
 		<div class="mb-4">
 			<h2 class="fw-bold mb-1">Modifier une note</h2>
@@ -17,23 +17,10 @@
 		<div class="card shadow-sm border-0">
 			<div class="card-body p-4">
 
-				{{ form_start(form) }}
-
-				{{ form_errors(form) }}
-
-				{{ form_widget(form) }}
-
-				<div class="d-flex flex-wrap gap-2 mt-4">
-					<button type="submit" class="btn btn-primary">
-						Enregistrer les modifications
-					</button>
-
-					<a href="{{ path('app_note_index') }}" class="btn btn-outline-secondary">
-						Retour à la liste
-					</a>
-				</div>
-
-				{{ form_end(form) }}
+				{{ include('note/_form.html.twig', {
+					return_route: 'app_note_index',
+					button_label: 'Enregistrer les modifications'
+				}) }}
 
 			</div>
 		</div>

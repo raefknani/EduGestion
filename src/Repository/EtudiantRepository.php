@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Etudiant;
+use App\Entity\Groupe;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -14,6 +15,33 @@ class EtudiantRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Etudiant::class);
+    }
+
+    /**
+     * @param list<Groupe> $groupes
+     *
+     * @return array<int, int> effectif par identifiant de groupe
+     */
+    public function compterParGroupes(array $groupes): array
+    {
+        if ($groupes === []) {
+            return [];
+        }
+
+        $lignes = $this->createQueryBuilder('e')
+            ->select('IDENTITY(e.groupe) AS groupeId', 'COUNT(e.id) AS total')
+            ->where('e.groupe IN (:groupes)')
+            ->setParameter('groupes', $groupes)
+            ->groupBy('e.groupe')
+            ->getQuery()
+            ->getArrayResult();
+
+        $effectifs = [];
+        foreach ($lignes as $ligne) {
+            $effectifs[(int) $ligne['groupeId']] = (int) $ligne['total'];
+        }
+
+        return $effectifs;
     }
 
 //    /**

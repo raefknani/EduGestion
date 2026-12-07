@@ -107,4 +107,47 @@ class SeanceRepository extends ServiceEntityRepository
 
         return $qb->getQuery()->getResult();
     }
+
+    public function professeurAutorise(
+        Professeur $professeur,
+        \App\Entity\Matiere $matiere,
+        Groupe $groupe
+    ): bool {
+        return (bool) $this->createQueryBuilder('s')
+            ->select('s.id')
+            ->andWhere('s.professeur = :professeur')
+            ->andWhere('s.matiere = :matiere')
+            ->andWhere('s.groupe = :groupe')
+            ->setParameter('professeur', $professeur)
+            ->setParameter('matiere', $matiere)
+            ->setParameter('groupe', $groupe)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
+    /**
+     * @return array{groupes: int, matieres: int, seances: int}
+     */
+    public function statistiquesPourProfesseur(Professeur $professeur): array
+    {
+        $resultat = $this->createQueryBuilder('s')
+            ->select(
+                'COUNT(DISTINCT g.id) AS groupes',
+                'COUNT(DISTINCT m.id) AS matieres',
+                'COUNT(s.id) AS seances'
+            )
+            ->join('s.groupe', 'g')
+            ->join('s.matiere', 'm')
+            ->andWhere('s.professeur = :professeur')
+            ->setParameter('professeur', $professeur)
+            ->getQuery()
+            ->getSingleResult();
+
+        return [
+            'groupes' => (int) $resultat['groupes'],
+            'matieres' => (int) $resultat['matieres'],
+            'seances' => (int) $resultat['seances'],
+        ];
+    }
 }

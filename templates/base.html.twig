@@ -33,6 +33,8 @@
     or current_route starts with 'app_salle_'
     or current_route starts with 'app_annulation_seance_'
     or current_route starts with 'app_note_'
+    or current_route starts with 'app_professor_note'
+    or current_route starts with 'app_student_notes'
     or current_route starts with 'app_absence_'
     or current_route starts with 'app_user_'
     or current_route == 'app_admin_annulations'
@@ -85,9 +87,21 @@
 						<li class="nav-item">
 							<a class="nav-link {{ current_route == 'app_student_dashboard' ? 'active' : '' }}" href="{{ path('app_student_dashboard') }}">Mon espace / Emploi du temps</a>
 						</li>
+						<li class="nav-item">
+							<a class="nav-link {{ current_route == 'app_student_absences' ? 'active' : '' }}" href="{{ path('app_student_absences') }}">Mes absences</a>
+						</li>
+						<li class="nav-item">
+							<a class="nav-link {{ current_route starts with 'app_student_notes' ? 'active' : '' }}" href="{{ path('app_student_notes') }}">Mes notes</a>
+						</li>
 					{% elseif is_granted('ROLE_PROFESSOR') %}
 						<li class="nav-item">
 							<a class="nav-link {{ current_route == 'app_professor_dashboard' ? 'active' : '' }}" href="{{ path('app_professor_dashboard') }}">Mon espace / Emploi du temps</a>
+						</li>
+						<li class="nav-item">
+							<a class="nav-link {{ current_route in ['app_professor_absences', 'app_professor_appel'] ? 'active' : '' }}" href="{{ path('app_professor_absences') }}">Appel / Absences</a>
+						</li>
+						<li class="nav-item">
+							<a class="nav-link {{ current_route starts with 'app_professor_note' ? 'active' : '' }}" href="{{ path('app_professor_notes') }}">Mes notes</a>
 						</li>
 					{% endif %}
 				</ul>
@@ -122,6 +136,26 @@
 		</div>
 
 		{% block body %}{% endblock %}
-		 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+		<div class="modal fade" id="confirmation-modal" tabindex="-1" aria-labelledby="confirmation-title" aria-describedby="confirmation-message" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header">
+						<div>
+							<p class="text-primary fw-semibold small text-uppercase mb-1">Confirmation requise</p>
+							<h2 class="modal-title fs-5 mb-0" id="confirmation-title">Confirmer cette action</h2>
+						</div>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+					</div>
+					<div class="modal-body">
+						<p class="mb-0" id="confirmation-message"></p>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+						<button type="button" class="btn btn-danger" id="confirmation-submit">Confirmer</button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 	</body>
 </html>

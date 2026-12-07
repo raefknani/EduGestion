@@ -1,0 +1,63 @@
+{# Filtres partagés par la liste et les statistiques (paramètre : route). #}
+<form method="get" action="{{ path(route) }}" class="row g-2 mb-4">
+
+	<div class="col-md-4 col-lg-3">
+		<label for="filtre-etudiant" class="form-label small text-muted mb-1">Étudiant</label>
+		<select id="filtre-etudiant" name="etudiant" class="form-select">
+			<option value="">Tous les étudiants</option>
+			{% for e in etudiants %}
+				<option value="{{ e.id }}" {{ saisie.etudiant|default('') == e.id ~ '' ? 'selected' }}>{{ e.nom|upper }} {{ e.prenom }}</option>
+			{% endfor %}
+		</select>
+	</div>
+
+	<div class="col-md-4 col-lg-2">
+		<label for="filtre-groupe" class="form-label small text-muted mb-1">Groupe</label>
+		<select id="filtre-groupe" name="groupe" class="form-select">
+			<option value="">Tous</option>
+			{% for g in groupes %}
+				<option value="{{ g.id }}" {{ saisie.groupe|default('') == g.id ~ '' ? 'selected' }}>{{ g.nom }}</option>
+			{% endfor %}
+		</select>
+	</div>
+
+	<div class="col-md-4 col-lg-2">
+		<label for="filtre-matiere" class="form-label small text-muted mb-1">Matière</label>
+		<select id="filtre-matiere" name="matiere" class="form-select">
+			<option value="">Toutes</option>
+			{% for m in matieres %}
+				<option value="{{ m.id }}" {{ saisie.matiere|default('') == m.id ~ '' ? 'selected' }}>{{ m.nom }}</option>
+			{% endfor %}
+		</select>
+	</div>
+
+	<div class="col-6 col-md-3 col-lg-2">
+		<label for="filtre-du" class="form-label small text-muted mb-1">Du</label>
+		<input type="date" id="filtre-du" name="du" class="form-control" value="{{ saisie.du|default('') }}">
+	</div>
+
+	<div class="col-6 col-md-3 col-lg-2">
+		<label for="filtre-au" class="form-label small text-muted mb-1">Au</label>
+		<input type="date" id="filtre-au" name="au" class="form-control" value="{{ saisie.au|default('') }}">
+	</div>
+
+	<div class="col-md-3 col-lg-1">
+		<label for="filtre-justifiee" class="form-label small text-muted mb-1">Statut</label>
+		<select id="filtre-justifiee" name="justifiee" class="form-select">
+			<option value="">Tous</option>
+			<option value="1" {{ saisie.justifiee|default('') is same as('1') ? 'selected' }}>Justifiées</option>
+			<option value="0" {{ saisie.justifiee|default('') is same as('0') ? 'selected' }}>Non justifiées</option>
+		</select>
+	</div>
+
+	<div class="col-md-3 col-lg-12 d-flex align-items-end gap-2">
+		<button type="submit" class="btn btn-primary">
+			Rechercher
+		</button>
+
+		<a href="{{ path(route) }}" class="btn btn-secondary">
+			Réinitialiser
+		</a>
+	</div>
+
+</form>

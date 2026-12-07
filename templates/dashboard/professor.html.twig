@@ -1,22 +1,15 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Espace professeur - EduGestion
-{% endblock %}
+{% block title %}Espace professeur - EduGestion 2.0{% endblock %}
 
 {% block body %}
-
 	<div class="container-xxl py-4 py-lg-5">
-
 		{% if professeur %}
-
-			<div class="edt-profil">
-				<div class="edt-profil-avatar" aria-hidden="true">
-					{{ professeur.prenom|first|upper }}{{ professeur.nom|first|upper }}
-				</div>
-
+			<div class="edt-profil mb-4">
+				<div class="edt-profil-avatar" aria-hidden="true">{{ professeur.prenom|first|upper }}{{ professeur.nom|first|upper }}</div>
 				<div class="flex-grow-1">
 					<p class="edt-profil-role">Espace professeur</p>
-					<h2 class="edt-profil-nom">{{ professeur.prenom }} {{ professeur.nom }}</h2>
+					<h1 class="edt-profil-nom">{{ professeur.prenom }} {{ professeur.nom }}</h1>
 					<ul class="edt-profil-infos">
 						<li>Matricule <strong>{{ professeur.matricule }}</strong></li>
 						<li>{{ app.user.userIdentifier }}</li>
@@ -24,49 +17,91 @@
 				</div>
 			</div>
 
-			{{ include('emploi_du_temps/_semaine.html.twig', {
-				route: 'app_professor_dashboard',
-				afficher: {professeur: false, groupe: true, salle: true}
-			}) }}
-
-		{% else %}
-
-			<h2 class="fw-bold">Mon espace professeur</h2>
-
-			<div class="alert alert-warning mt-3">
-				Aucun profil professeur n'est associé à votre compte.
-				Veuillez contacter l'administration.
+			<div class="row g-3 mb-4">
+				{% for indicateur in [
+					{label: 'Groupes enseignés', value: statistiquesSeances.groupes, icon: 'G'},
+					{label: 'Matières', value: statistiquesSeances.matieres, icon: 'M'},
+					{label: 'Séances récurrentes', value: statistiquesSeances.seances, icon: 'S'}
+				] %}
+					<div class="col-6 col-lg-4">
+						<div class="card border-0 shadow-sm h-100"><div class="card-body d-flex align-items-center gap-3">
+							<span class="dashboard-stat-icon rounded-circle bg-primary-subtle text-primary fw-bold d-inline-flex align-items-center justify-content-center" aria-hidden="true">{{ indicateur.icon }}</span>
+							<div><div class="text-muted small">{{ indicateur.label }}</div><div class="fs-3 fw-bold">{{ indicateur.value }}</div></div>
+						</div></div>
+					</div>
+				{% endfor %}
 			</div>
 
-		{% endif %}
-
-		<div class="row g-3 mt-4">
-
-			{% for module in [
-				'Mes groupes',
-				'Saisie des notes',
-				'Gestion des absences',
-				'Salles disponibles'
-			] %}
-
-				<div class="col-md-6 col-xl-3">
-					<div class="card p-4 h-100">
-
-						<h5 class="fw-bold">
-							{{ module }}
-						</h5>
-
-						<p class="text-muted mb-0">
-							Fonctionnalité à venir.
-						</p>
-
-					</div>
+			<div class="row g-4 mb-4">
+				<div class="col-lg-7">
+					<section class="card border-0 shadow-sm h-100">
+						<div class="card-body p-4">
+							<div class="d-flex justify-content-between align-items-center mb-3">
+								<div><h2 class="h5 fw-bold mb-1">Prochaines séances</h2><p class="text-muted small mb-0">Vos occurrences à venir</p></div>
+								<a href="{{ path('app_professor_dashboard') }}" class="btn btn-outline-primary btn-sm">Emploi du temps</a>
+							</div>
+							{% if prochainesSeances is not empty %}
+								<div class="list-group list-group-flush">
+									{% for occurrence in prochainesSeances %}
+										{% set seance = occurrence.seance %}
+										<div class="list-group-item px-0 py-3 d-flex gap-3 align-items-start">
+											<div class="text-center rounded-3 bg-light px-3 py-2 flex-shrink-0">
+												<div class="small text-muted">{{ occurrence.date|date('d/m/Y') }}</div>
+												<div class="fw-bold">{{ seance.heureDebut|date('H:i') }}</div>
+											</div>
+											<div class="flex-grow-1">
+												<div class="fw-semibold">{{ seance.matiere.nom }}</div>
+												<div class="small text-muted">{{ seance.heureDebut|date('H:i') }}–{{ seance.heureFin|date('H:i') }} · Groupe {{ seance.groupe.nom }} · Salle {{ seance.salle.numero }}</div>
+											</div>
+										</div>
+									{% endfor %}
+								</div>
+							{% else %}
+								<p class="text-muted mb-0">Aucune séance à venir n'est programmée sur les 60 prochains jours.</p>
+							{% endif %}
+						</div>
+					</section>
 				</div>
 
-			{% endfor %}
+				<div class="col-lg-5">
+					<section class="card border-0 shadow-sm h-100">
+						<div class="card-body p-4">
+							<h2 class="h5 fw-bold mb-1">Statistiques de présence</h2>
+							<p class="text-muted small mb-4">Estimation sur la base des absences saisies, du {{ presence.du|date('d/m/Y') }} au {{ presence.au|date('d/m/Y') }}</p>
+							{% if presence.taux is not null %}
+								<div class="d-flex align-items-baseline gap-2 mb-2">
+									<div class="display-6 fw-bold">{{ presence.taux|number_format(1, ',', ' ') }}%</div>
+									<span class="text-muted">de présence</span>
+								</div>
+								<progress class="edu-progress edu-progress--success mb-3" max="100" value="{{ presence.taux }}" aria-label="Taux de présence {{ presence.taux }} pour cent"></progress>
+								<div class="row text-center g-2">
+									<div class="col-4"><div class="rounded-3 bg-light p-2"><div class="fw-bold">{{ presence.seances }}</div><div class="small text-muted">Séances</div></div></div>
+									<div class="col-4"><div class="rounded-3 bg-light p-2"><div class="fw-bold">{{ presence.presences }}</div><div class="small text-muted">Présences</div></div></div>
+									<div class="col-4"><div class="rounded-3 bg-light p-2"><div class="fw-bold">{{ presence.absences }}</div><div class="small text-muted">Absences</div></div></div>
+								</div>
+							{% else %}
+								<p class="text-muted mb-0">Aucune présence attendue n'est enregistrée sur cette période.</p>
+							{% endif %}
+						</div>
+					</section>
+				</div>
+			</div>
 
-		</div>
+			<div class="d-flex flex-wrap gap-2 mb-4">
+				<a href="{{ path('app_professor_notes') }}" class="btn btn-primary">Saisie et consultation des notes</a>
+				<a href="{{ path('app_professor_absences') }}" class="btn btn-outline-primary">Appel et absences</a>
+			</div>
 
+			{% if edt %}
+				{{ include('emploi_du_temps/_semaine.html.twig', {
+					route: 'app_professor_dashboard',
+					appel: true,
+					afficher: {professeur: false, groupe: true, salle: true}
+				}) }}
+			{% endif %}
+		{% else %}
+			<h1 class="h2 fw-bold">Mon espace professeur</h1>
+			<div class="alert alert-warning mt-3">Aucun profil professeur n'est associé à votre compte. Veuillez contacter l'administration.</div>
+		{% endif %}
 	</div>
-
 {% endblock %}

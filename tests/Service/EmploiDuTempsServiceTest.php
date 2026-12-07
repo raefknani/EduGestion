@@ -23,6 +23,8 @@ final class EmploiDuTempsServiceTest extends TestCase
 
     /** @var list<AnnulationSeance> */
     private array $annulations = [];
+    /** @var array<int, array<string, true>> */
+    private array $datesAnnulees = [];
 
     private EmploiDuTempsService $service;
     private \DateTimeImmutable $lundi;
@@ -35,6 +37,7 @@ final class EmploiDuTempsServiceTest extends TestCase
 
         $annulationRepo = $this->createMock(AnnulationSeanceRepository::class);
         $annulationRepo->method('findParSeancesEtPeriode')->willReturnCallback(fn () => $this->annulations);
+        $annulationRepo->method('findDatesAnnuleesParSeance')->willReturnCallback(fn () => $this->datesAnnulees);
 
         $this->service = new EmploiDuTempsService($seanceRepo, $annulationRepo);
         $this->lundi = new \DateTimeImmutable('2031-01-06');
@@ -115,6 +118,25 @@ final class EmploiDuTempsServiceTest extends TestCase
         self::assertNull($o2['annulation']);
         self::assertSame(2, $edt['total']);
         self::assertSame(1, $edt['annulees']);
+    }
+
+    public function testProchainesSeancesExclutLesOccurrencesPasseesEtAnnulees(): void
+    {
+        $passee = $this->seance('Lundi', '08:00', '09:00', '2031-01-06', '2031-01-06');
+        $annulee = $this->seance('Lundi', '12:00', '13:00', '2031-01-06', '2031-01-06');
+        $aVenir = $this->seance('Mardi', '09:00', '10:00', '2031-01-07', '2031-01-07');
+        $this->datesAnnulees[$annulee->getId()]['2031-01-06'] = true;
+
+        $prochaines = $this->service->prochainesSeances(
+            new \DateTimeImmutable('2031-01-06 09:00'),
+            limite: 5
+        );
+
+        self::assertCount(1, $prochaines);
+        self::assertSame($aVenir, $prochaines[0]['seance']);
+        self::assertSame('2031-01-07', $prochaines[0]['date']->format('Y-m-d'));
+        self::assertNotContains($passee, array_column($prochaines, 'seance'));
+        self::assertNotContains($annulee, array_column($prochaines, 'seance'));
     }
 
     public function testSeancesQuiSeChevauchentSontPlaceesCoteACote(): void
